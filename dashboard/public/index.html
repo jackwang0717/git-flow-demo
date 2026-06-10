@@ -1,0 +1,3497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!-- DASHBOARD v20260605.2 -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>月度经营汇报</title><!-- v20260609.fix3 -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;510;590&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f0ff;
+      --bg-panel: #ffffff;
+      --bg-surface: #fafafa;
+      --bg-elevated: #ede8ff;
+      --text-primary: #000000;
+      --text-secondary: #6e6e6e;
+      --text-muted: #6e6e6e;
+      --text-dim: #6e6e6e;
+      --accent: #9b72f5;
+      --accent-bg: #8b5cf6;
+      --accent-hover: #a78bfa;
+      --green: #10b981;
+      --red: #f472b6;
+      --yellow: #fbbf24;
+      --border: rgba(155,114,245,0.12);
+      --border-subtle: rgba(155,114,245,0.07);
+      --radius: 8px;
+      --radius-lg: 14px;
+      --shadow-card: 0 2px 12px rgba(155,114,245,0.08);
+      --shadow-elevated: 0 4px 20px rgba(155,114,245,0.12);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ── Nav ── */
+    .nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      padding: 0 32px;
+      display: flex; align-items: center;
+      height: 56px; gap: 24px;
+    }
+    .nav-brand {
+      font-size: 15px; font-weight: 590;
+      letter-spacing: -0.24px; color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .nav-brand span { color: var(--text-muted); font-weight: 400; }
+    .nav-tabs { display: flex; gap: 2px; }
+    .nav-tab {
+      text-decoration: none; color: var(--text-muted);
+      font-size: 13px; font-weight: 510;
+      padding: 5px 14px; border-radius: 6px;
+      transition: all 0.15s; cursor: pointer;
+      border: none; background: none;
+    }
+    .nav-tab:hover { background: rgba(155,114,245,0.08); color: var(--accent); }
+    .nav-tab.active { background: var(--bg-elevated); color: var(--accent); }
+    .nav-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 6px;
+      font-size: 13px; font-weight: 510;
+      cursor: pointer; border: none;
+      transition: all 0.15s; text-decoration: none;
+    }
+    .btn-primary { background: var(--accent-bg); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-ghost {
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--bg-elevated); color: var(--accent); }
+    .file-input-wrap { position: relative; overflow: hidden; display: inline-block; }
+    .file-input-wrap input[type="file"] {
+      position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer;
+    }
+
+    /* ── Filter Bar ── */
+    .filter-bar {
+      position: sticky; top: 56px; z-index: 99;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 32px;
+      display: flex; align-items: center; gap: 16px;
+      flex-wrap: wrap;
+    }
+    .filter-group { display: flex; align-items: center; gap: 8px; }
+    .filter-label {
+      font-size: 12px; color: var(--text-muted); font-weight: 510;
+      white-space: nowrap;
+    }
+    select {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 28px 6px 10px;
+      font-size: 13px; font-weight: 510;
+      font-family: inherit;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239090a8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+    }
+    select:focus { outline: none; border-color: var(--accent); }
+
+    /* ── Config Table (editable) ── */
+    .config-table { width: 100%; border-collapse: collapse; }
+    .config-table th {
+      text-align: left; font-size: 11px; font-weight: 510;
+      color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: 0.6px; padding: 8px 10px;
+      border-bottom: 2px solid var(--border-subtle);
+    }
+    .config-table td {
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .config-table tr:hover td { background: var(--bg-surface); }
+    .config-input {
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 13px;
+      font-family: inherit;
+      background: transparent;
+      color: var(--text-primary);
+      transition: border-color 0.15s;
+    }
+    .config-input:hover { border-color: var(--border); }
+    .config-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--bg-panel);
+    }
+    .config-input.cat-name { font-weight: 510; color: var(--text-primary); }
+    .config-table .commission-select {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .config-table .commission-select:hover { border-color: var(--border); }
+    .config-table .commission-select:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--bg-panel);
+    }
+    .config-section { padding: 16px 20px; }
+
+    select option { background: var(--bg-panel); color: var(--text-primary); }
+    .file-name-tag {
+      font-size: 12px; color: var(--text-secondary);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 4px; padding: 4px 10px;
+    }
+    .file-name-tag strong { color: var(--text-muted); }
+
+    /* ── Page Container ── */
+    .container { max-width: 90%; margin: 0 auto; padding: 28px 32px; }
+
+    /* ── Tab Pages ── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    h1.page-title {
+      font-size: 24px; font-weight: 510;
+      letter-spacing: -0.3px; margin-bottom: 4px;
+    }
+    h2.section-title {
+      font-size: 12px; font-weight: 510;
+      color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: 0.8px; margin-bottom: 14px; margin-top: 32px;
+    }
+
+    /* ── KPI Grid ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px; margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-label { font-size: 11px; color: var(--text-muted); font-weight: 510; letter-spacing: 0.3px; margin-bottom: 8px; }
+    .kpi-value { font-size: 28px; font-weight: 510; letter-spacing: -0.6px; line-height: 1; margin-bottom: 6px; }
+    .kpi-sub { font-size: 11px; color: var(--text-dim); }
+    .kpi-sub em { font-style: normal; color: var(--text-muted); }
+    .kpi-value.good { color: var(--green); }
+    .kpi-value.bad { color: var(--red); }
+    .kpi-value.accent { color: var(--accent); }
+
+    /* ── Charts ── */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px; margin-bottom: 20px;
+    }
+    .chart-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+    .chart-card h3 { font-size: 13px; font-weight: 590; margin-bottom: 14px; }
+    .chart-card .chart-wrap { position: relative; width: 100%; min-height: 240px; }
+    .chart-card canvas { width: 100% !important; max-height: 320px; }
+
+    /* ── Table ── */
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th {
+      text-align: left; font-size: 11px; font-weight: 510;
+      color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: 0.6px; padding: 8px 12px;
+      border-bottom: 2px solid var(--border-subtle);
+    }
+    .data-table td {
+      padding: 9px 12px; font-size: 13px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .data-table tr:hover td { background: var(--bg-surface); }
+    .data-table td.num { font-family: 'JetBrains Mono', monospace; text-align: right; }
+    .data-table td.good { color: var(--green); font-weight: 510; }
+    .data-table td.bad { color: var(--red); font-weight: 510; }
+    .data-table td.label { color: var(--text-primary); font-weight: 510; }
+    .data-table td.mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--accent); }
+    .data-table td.warn { color: var(--yellow); }
+
+    /* ── Alert ── */
+    .alert-box {
+      background: rgba(244,114,182,0.08);
+      border: 1px solid rgba(244,114,182,0.22);
+      border-radius: var(--radius);
+      padding: 14px 18px; margin-bottom: 20px;
+      font-size: 12px; color: var(--text-secondary);
+    }
+    .alert-box p { line-height: 1.7; }
+    .alert-box strong { color: var(--red); }
+    .alert-box a { color: var(--accent); }
+    .alert-box.warn {
+      background: rgba(251,191,36,0.08);
+      border-color: rgba(251,191,36,0.22);
+    }
+    .alert-box.warn strong { color: var(--yellow); }
+
+    /* ── Upload Zone ── */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 60px 40px;
+      text-align: center;
+      transition: all 0.2s;
+      cursor: pointer;
+      background: var(--bg-panel);
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(155,114,245,0.04);
+    }
+    .upload-zone-icon { font-size: 48px; margin-bottom: 16px; }
+    .upload-zone h3 { font-size: 16px; font-weight: 590; margin-bottom: 8px; }
+    .upload-zone p { color: var(--text-muted); font-size: 13px; }
+    .upload-zone .btn { margin-top: 20px; }
+
+    .upload-history {
+      margin-top: 20px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .upload-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 13px;
+    }
+    .upload-item .file-icon { font-size: 20px; }
+    .upload-item .file-info { flex: 1; }
+    .upload-item .file-name { color: var(--text-primary); font-weight: 510; }
+    .upload-item .file-meta { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    .upload-item .file-status { font-size: 11px; font-weight: 510; }
+    .upload-item .file-status.ok { color: var(--green); }
+    .upload-item .file-status.err { color: var(--red); }
+
+    /* ── Form / Input ── */
+    .form-section {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .form-section h3 {
+      font-size: 14px; font-weight: 590;
+      color: var(--text-primary); margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border-subtle);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .form-field { display: flex; flex-direction: column; gap: 6px; }
+    .form-field label {
+      font-size: 12px; color: var(--text-muted);
+      font-weight: 510;
+    }
+    .form-field input[type="text"],
+    .form-field input[type="number"],
+    .form-field textarea,
+    .form-field select {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      transition: border-color 0.15s;
+    }
+    .form-field input:focus,
+    .form-field textarea:focus,
+    .form-field select:focus {
+      outline: none; border-color: var(--accent);
+    }
+    .form-field textarea {
+      resize: vertical; min-height: 80px;
+      line-height: 1.6;
+    }
+    .form-field .hint {
+      font-size: 11px; color: var(--text-dim);
+    }
+    .form-actions {
+      display: flex; gap: 10px; margin-top: 16px;
+    }
+
+    /* ── Bar Chart ── */
+    .bar-chart { display: flex; flex-direction: column; gap: 7px; }
+    .bar-row { display: flex; align-items: center; gap: 10px; }
+    .bar-label { width: 72px; font-size: 11px; color: var(--text-muted); text-align: right; flex-shrink: 0; }
+    .bar-track { flex: 1; height: 18px; background: var(--bg-elevated); border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s; }
+    .bar-value { width: 56px; font-size: 11px; color: var(--text-secondary); font-family: 'JetBrains Mono', monospace; flex-shrink: 0; text-align: right; }
+
+    /* ── Tag / Badge ── */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px; border-radius: 9999px;
+      font-size: 11px; font-weight: 510;
+    }
+    .badge-red { background: rgba(244,114,182,0.15); color: var(--red); }
+    .badge-green { background: rgba(16,185,129,0.15); color: var(--green); }
+    .badge-yellow { background: rgba(251,191,36,0.15); color: var(--yellow); }
+    .badge-gray { background: var(--bg-elevated); color: var(--text-muted); }
+
+    /* ── Loading ── */
+    .loading-overlay {
+      position: fixed; inset: 0;
+      background: rgba(245,240,255,0.9);
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 16px; z-index: 999;
+    }
+    .loading-overlay.hidden { display: none; }
+    .spinner { width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { color: var(--text-muted); font-size: 14px; }
+
+    /* ── Trend bars (simple CSS) ── */
+    .trend-bars { display: flex; align-items: flex-end; gap: 20px; height: 140px; padding-bottom: 28px; border-bottom: 2px solid var(--border-subtle); }
+    .trend-bar { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+    .trend-bar .bar-box { width: 48px; border-radius: 6px 6px 0 0; background: linear-gradient(to top, var(--accent-bg), var(--accent-hover)); transition: height 0.4s; }
+    .trend-bar .bar-val { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; margin-top: 4px; }
+    .trend-bar .bar-mon { font-size: 12px; color: var(--text-muted); }
+
+    /* ── Text Analysis Panel ── */
+    .text-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px; margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .text-panel h3 { font-size: 14px; font-weight: 590; margin-bottom: 14px; }
+    .text-panel .hint { font-size: 11px; color: var(--text-dim); margin-bottom: 12px; }
+    .text-result {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      min-height: 100px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+    .text-result .empty { color: var(--text-dim); font-style: italic; }
+
+    @media (max-width: 768px) {
+      .container { padding: 16px; }
+      .filter-bar { padding: 10px 16px; }
+      .chart-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .nav { padding: 0 16px; }
+    }
+    /* ── Meeting Record ── */
+    .item-table { width: 100%; border-collapse: collapse; }
+    .item-table th {
+      text-align: left; font-size: 11px; font-weight: 510;
+      color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: 0.6px; padding: 8px 10px;
+      border-bottom: 2px solid var(--border-subtle); white-space: nowrap;
+    }
+    .item-table td {
+      padding: 6px 8px; font-size: 12px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-subtle); vertical-align: middle;
+    }
+    .item-table tr:hover td { background: var(--bg-surface); }
+    .item-table td .item-input {
+      width: 100%; background: transparent; border: none;
+      font-size: 12px; font-family: inherit; color: var(--text-primary); padding: 4px 0;
+    }
+    .item-table td .item-input:focus { outline: none; }
+    .item-table td .item-input::placeholder { color: var(--text-dim); }
+    .item-table td .status-dot {
+      display: inline-block; width: 8px; height: 8px;
+      border-radius: 50%; margin-right: 4px;
+    }
+    .item-table td .status-dot.pending { background: var(--yellow); }
+    .item-table td .status-dot.done { background: var(--green); }
+    .item-table td .status-dot.overdue { background: var(--red); }
+    .record-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .record-card {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .record-card:hover { border-color: var(--accent); }
+    .record-card .rc-icon { font-size: 20px; flex-shrink: 0; }
+    .record-card .rc-info { flex: 1; min-width: 0; }
+    .record-card .rc-title { font-size: 13px; font-weight: 510; color: var(--text-primary); }
+    .record-card .rc-meta { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    .record-card .rc-count { font-size: 11px; color: var(--text-muted); font-weight: 510; white-space: nowrap; }
+    .alert-box {
+      background: rgba(244,114,182,0.08);
+      border: 1px solid rgba(244,114,182,0.2);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .alert-box.warn {
+      background: rgba(251,191,36,0.08);
+      border-color: rgba(251,191,36,0.2);
+    }
+
+    .toast {
+      position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+      background: var(--green); color: #fff; padding: 10px 28px;
+      border-radius: 20px; font-weight: 510; font-size: 14px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15); z-index: 9999;
+      opacity: 0; transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+    .toast.err { background: var(--red); }
+/* ── Layout fix: prevent overflow/overlap in all sections ── */    .form-section > div[style*="grid-template-columns"] { width: 100%; }    .form-section > div[style*="grid-template-columns"] > * { min-width: 0; overflow: hidden; }    .kpi-card .kpi-value { word-break: break-word; }    #trendChartWrap, #trendRateWrap,    #incomeBarChart, #expenseBarChart { overflow-x: auto; overflow-y: hidden; max-width: 100%; }    #trendChartWrap > div, #trendRateWrap > div,    #incomeBarChart > div, #expenseBarChart > div { min-width: 0; }    .chart-card { min-width: 0; overflow: hidden; }    /* Section ④ fix 50/50 layout */    .chart-card > div[style*="display:flex"][style*="gap:16px"] { flex-wrap: wrap; }    .chart-card > div[style*="display:flex"][style*="gap:16px"] > div[style*="width:50%"] {      flex: 1 1 300px; min-width: 280px; max-width: 100%; overflow: hidden;    }    /* Section ⑤ flex children */    #expenseBarChart > div[style*="display:flex"] > div[style*="flex:"] { min-width: 0; overflow: hidden; }    /* Prevent text overflow in bar labels */    .bar-chart [style*="white-space:nowrap"] { overflow: hidden; text-overflow: ellipsis; max-width: 60px; }    /* Container max-width */    .form-section, .chart-card { max-width: 100%; }    /* Trend chart scroll */    .chart-card > div[style*="padding:8px"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+  </style>
+<script>window.__SERVER_PERIODS__ = {"alip":["","2026年1月"],"guihua":["2026年3月"],"kucun":["2026年15-gf-fm","2026年3月","2026年4月","2026年5月"],"lantu":["2026年10月","2026年11月","2026年12月","2026年4月","2026年5月","2026年6月","2026年7月","2026年8月","2026年9月","2027年1月","2027年2月","2027年3月"],"shiji":["2026年2月","2026年3月","2026年4月","2026年5月"],"zxkc":["2026年2026年","2026年3-5月"]};</script><script>window.__SERVER_PERIODS__ = {"alip":["","2026年1月"],"guihua":["2026年3月"],"kucun":["2026年5月"],"lantu":["2026年10月","2026年11月","2026年12月","2026年4月","2026年5月","2026年6月","2026年7月","2026年8月","2026年9月","2027年1月","2027年2月","2027年3月"],"shiji":["2026年2月","2026年3月","2026年4月","2026年5月"],"zxkc":["2026年5月"]};</script></head>
+<body>
+
+<!-- Loading -->
+<div class="loading-overlay hidden" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loadingText">读取中…</div>
+</div>
+
+<!-- Nav -->
+<nav class="nav">
+  <div class="nav-brand">经营汇报 <span>/ 月度复盘</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchPage('report')" data-page="report">📊 汇报首页</button>
+    <button class="nav-tab" onclick="switchPage('upload')" data-page="upload">📁 表单上传</button>
+    <button class="nav-tab" onclick="switchPage('meeting')" data-page="meeting">📝 会议记录</button>
+  </div>
+  <div class="nav-right">
+    <div class="file-input-wrap">
+      <button class="btn btn-ghost">📁 切换文件</button>
+      <input type="file" id="fileInputGlobal" accept=".xlsx,.xls" onchange="handleFile(this.files[0])">
+    </div>
+  </div>
+</nav>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<!-- Filter Bar -->
+<div class="filter-bar" id="filterBar">
+  <div class="filter-group">
+    <span class="filter-label">月份</span>
+    <select id="selPeriod" onchange="onPeriodChange(this.value)">
+      <option value="">选择月份</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">品类</span>
+    <select id="selCategory" onchange="onCategoryChange()">
+      <option value="全部">全部品类</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">负责人</span>
+    <select id="selPerson" onchange="onCategoryChange()">
+      <option value="全部">全部负责人</option>
+    </select>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE: 汇报首页
+═══════════════════════════════════════════════ -->
+<div class="page active" id="page-report">
+  <div class="container">
+    <h1 class="page-title" id="reportTitle">月度经营汇报</h1>
+    <p style="color:var(--text-muted);font-size:13px;margin-bottom:24px;" id="reportSub">松下电工旗舰店 · 经营数据汇总</p>
+
+    <!-- ═══════════════════════════════════════
+         Section 1: 蓝图 & 达成率
+    ═══════════════════════════════════════ -->
+    <h2 class="section-title">① 蓝图 & 完成率</h2>
+    <div class="form-section" style="margin-bottom:14px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px;">
+        <div class="kpi-card" style="background:var(--bg-elevated);">
+          <div class="kpi-label">当月蓝图目标</div>
+          <div class="kpi-value" id="kpi-plan-target">--</div>
+          <div class="kpi-sub" id="kpi-plan-source">蓝图目标</div>
+        </div>
+        <div class="kpi-card" style="background:var(--bg-elevated);">
+          <div class="kpi-label">实际最终利润</div>
+          <div class="kpi-value" id="kpi-real-profit">--</div>
+          <div class="kpi-sub">综合利润（含返利/费用）</div>
+        </div>
+        <div class="kpi-card" style="background:var(--bg-elevated);">
+          <div class="kpi-label">蓝图达成率</div>
+          <div class="kpi-value accent" id="kpi-achieve-rate">--</div>
+          <div class="kpi-sub">最终利润 ÷ 蓝图目标</div>
+        </div>
+        <div class="kpi-card" style="background:var(--bg-elevated);">
+          <div class="kpi-label">蓝图达成差额</div>
+          <div class="kpi-value" id="kpi-achieve-gap">--</div>
+          <div class="kpi-sub">最终利润 − 蓝图目标</div>
+        </div>
+      </div>
+      <!-- Second row: 规划利润 + 规划利润完成率 -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px;margin-top:12px;">
+        <div class="kpi-card" style="background:var(--bg-elevated);">
+          <div class="kpi-label">规划利润</div>
+          <div class="kpi-value" id="kpi-plan-profit">--</div>
+          <div class="kpi-sub">规划表单 · 国补到账后利润</div>
+        </div>
+        <div class="kpi-card" style="background:var(--bg-elevated);">
+          <div class="kpi-label">规划利润完成率</div>
+          <div class="kpi-value accent" id="kpi-plan-rate">--</div>
+          <div class="kpi-sub">实际最终利润 ÷ 规划利润</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         Section 2: 核心指标（净发货/毛利/费用/毛利率/费用率）
+    ═══════════════════════════════════════ -->
+    <h2 class="section-title" style="margin-top:20px;">② 核心指标</h2>
+    <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:14px;">
+      <div class="kpi-card" style="padding:16px;">
+        <div class="kpi-label">净发货金额</div>
+        <div class="kpi-value accent" id="kpi-ab2">--</div>
+        <div class="kpi-sub">当月净发货</div>
+      </div>
+      <div class="kpi-card" style="padding:16px;">
+        <div class="kpi-label">毛利值</div>
+        <div class="kpi-value good" id="kpi-gross-amount">--</div>
+        <div class="kpi-sub">综合毛利金额</div>
+      </div>
+      <div class="kpi-card" style="padding:16px;">
+        <div class="kpi-label">综合总费用</div>
+        <div class="kpi-value bad" id="kpi-expense">--</div>
+        <div class="kpi-sub">含推广/快递/货损/税金</div>
+      </div>
+      <div class="kpi-card" style="padding:16px;">
+        <div class="kpi-label">毛利率</div>
+        <div class="kpi-value good" id="kpi-gross-rate">--</div>
+        <div class="kpi-sub">毛利÷净发货</div>
+      </div>
+      <div class="kpi-card" style="padding:16px;">
+        <div class="kpi-label">总费用率</div>
+        <div class="kpi-value bad" id="kpi-exp-rate">--</div>
+        <div class="kpi-sub">费用÷净发货</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         Section 3: 趋势图（前2月实绩+当月实绩+次月规划）
+    ═══════════════════════════════════════════ -->
+    <h2 class="section-title" style="margin-top:20px;">③ 趋势图（前2月实绩+当月实绩+次月规划）</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;min-width:0;">
+      <div class="chart-card" style="margin:0;">
+        <h3>净发货 · 毛利 · 总费用</h3>
+        <div id="trendChartWrap" style="padding:8px;">
+          <div style="color:var(--text-dim);font-size:13px;text-align:center;padding:30px 0;">加载数据中…</div>
+        </div>
+      </div>
+      <div class="chart-card" style="margin:0;">
+        <h3>毛利率 · 总费用率</h3>
+        <div id="trendRateWrap" style="padding:8px;">
+          <div style="color:var(--text-dim);font-size:13px;text-align:center;padding:30px 0;">加载数据中…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         Section 4: 收入明细
+    ═══════════════════════════════════════ -->
+    <h2 class="section-title" style="margin-top:20px;">④ 收入明细</h2>
+    <div class="chart-card" style="margin-bottom:14px;">
+      <h3>收入构成</h3>
+      <div style="display:flex;gap:16px;">
+        <div style="width:50%;">
+          <div class="bar-chart" id="incomeBarChart">
+            <div style="color:var(--text-dim);font-size:13px;padding:30px 0;text-align:center;">上传Excel后显示</div>
+          </div>
+        </div>
+        <div style="width:50%;display:flex;flex-direction:column;gap:8px;">
+          <textarea id="incomeAnalysis" style="flex:1;min-height:100px;padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--bg-panel);color:var(--text-primary);font-size:13px;resize:vertical;" placeholder="收入分析：&#10;· 净发货金额变化原因&#10;· 促销返利情况&#10;· 滞销品特价说明&#10;· 项目特价申请备注"></textarea>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button onclick="saveIncomeAnalysis()" style="padding:6px 16px;border:none;border-radius:6px;background:var(--accent);color:#fff;font-size:13px;cursor:pointer;">💾 保存分析</button>
+            <span id="incomeAnalysisStatus" style="font-size:11px;color:var(--text-dim);"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         Section 5: 费用支出明细
+    ═══════════════════════════════════════ -->
+    <h2 class="section-title" style="margin-top:20px;">⑤ 费用支出明细</h2>
+    <div class="chart-card" style="margin-bottom:14px;">
+      <h3>各项费用支出</h3>
+      <div class="bar-chart" id="expenseBarChart">
+        <div style="color:var(--text-dim);font-size:13px;padding:30px 0;text-align:center;">上传Excel后显示</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         Section 6: 总费用 & 趋势图
+    ═══════════════════════════════════════ -->
+    <h2 class="section-title" style="margin-top:20px;">⑥ 库存&amp;滞销库存</h2>
+    <div class="form-section" style="margin-bottom:14px;">
+      <!-- Row 1: 库存金额 / 库存数量 / 周转月数 / 次品库存 -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px;margin-bottom:12px;">
+        <div class="kpi-card" style="background:var(--bg-elevated);padding:14px 18px;">
+          <div class="kpi-label">库存金额</div>
+          <div class="kpi-value" id="kpi-inv-amount">--</div>
+          <div class="kpi-sub">月末库存成本金额</div>
+        </div>
+        <div class="kpi-card" style="background:var(--bg-elevated);padding:14px 18px;">
+          <div class="kpi-label">库存数量</div>
+          <div class="kpi-value" id="kpi-inv-qty">--</div>
+          <div class="kpi-sub">总库存件数</div>
+        </div>
+        <div class="kpi-card" style="background:var(--bg-elevated);padding:14px 18px;">
+          <div class="kpi-label">周转月数</div>
+          <div class="kpi-value" id="kpi-inv-turnover">--</div>
+          <div class="kpi-sub">库存成本÷(半年发货÷6)</div>
+        </div>
+        <div class="kpi-card" style="background:var(--bg-elevated);padding:14px 18px;">
+          <div class="kpi-label">次品库存</div>
+          <div class="kpi-value" id="kpi-inv-defect" style="font-size:18px;color:var(--amber);">--</div>
+          <div class="kpi-sub">滞销/残次数据库</div>
+        </div>
+      </div>
+      <!-- Row 2: 一年滞销金额 / 半年滞销金额 / 半年滞销占比 / 计提金额差 -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:14px;">
+        <div class="kpi-card" style="background:var(--bg-elevated);padding:12px 16px;">
+          <div class="kpi-label">一年滞销金额</div>
+          <div class="kpi-value bad" id="kpi-inv-slow-year" style="font-size:18px;">--</div>
+          <div class="kpi-sub">全年发货=0的库存金额</div>
+        </div>
+        <div class="kpi-card" style="background:var(--bg-elevated);padding:12px 16px;">
+          <div class="kpi-label">半年滞销金额</div>
+          <div class="kpi-value bad" id="kpi-inv-slow-half" style="font-size:18px;">--</div>
+          <div class="kpi-sub">半年发货=0的库存金额</div>
+        </div>
+        <div class="kpi-card" style="background:var(--bg-elevated);padding:12px 16px;">
+          <div class="kpi-label">半年滞销占比</div>
+          <div class="kpi-value bad" id="kpi-inv-slow-half-rate" style="font-size:18px;">--</div>
+          <div class="kpi-sub">半年滞销÷总库存</div>
+        </div>
+        <div class="kpi-card" style="background:var(--bg-elevated);padding:12px 16px;">
+          <div class="kpi-label">计提金额差</div>
+          <div class="kpi-value" id="kpi-inv-reserve" style="font-size:18px;">--</div>
+          <div class="kpi-sub">滞销/残次数据库</div>
+        </div>
+      </div>
+      <!-- TOP5 滞销型号明细 -->
+      <h3 style="font-size:13px;color:var(--text-primary);margin-bottom:8px;">滞销型号明细 TOP5</h3>
+      <div class="table-wrap" style="max-height:260px;overflow-y:auto;">
+        <table class="data-table" id="invTop5Table" style="font-size:11px;">
+          <thead>
+            <tr>
+              <th>货品编号</th>
+              <th>名称</th>
+              <th style="text-align:right;">库存量</th>
+              <th style="text-align:right;">成本总金额</th>
+              <th style="text-align:right;">半年发货金额</th>
+              <th style="text-align:right;">当月销售金额</th>
+              <th style="text-align:right;">当月销售数量</th>
+              <th style="text-align:right;">周转月数</th>
+            </tr>
+          </thead>
+          <tbody id="invTop5Body">
+            <tr><td colspan="8" style="text-align:center;color:var(--text-dim);padding:20px;">上传库存数据后显示</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:8px;font-size:11px;color:var(--text-dim);">
+        <span>💡 周转月数 = 成本总金额 ÷ (半年发货金额 ÷ 6) | 滞销判定：半年发货金额=0</span>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         Section 7: 运营分析（可编辑保存）
+    ═══════════════════════════════════════ -->
+    <h2 class="section-title" style="margin-top:20px;">⑦ 运营分析</h2>
+    <div class="form-section" style="margin-bottom:14px;">
+      <div class="form-grid" style="grid-template-columns:1fr;">
+        <div class="form-field">
+          <label>本月运营分析（文字描述）</label>
+          <textarea id="opsAnalysis" rows="6" placeholder="输入本月运营分析内容，例如：&#10;· 本月净发货完成率X%，原因分析：&#10;· 重点品类表现：&#10;· 费用控制情况：&#10;· 下月改进计划：" oninput="saveOpsAuto()">
+                    style="min-height:120px;"></textarea>
+          <span class="hint">自动保存，输入后稍等片刻</span>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="saveOpsAnalysis()">💾 保存分析</button>
+        <span id="opsSaveStatus" style="font-size:12px;color:var(--green);margin-left:12px;display:none;">✓ 已保存</span>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE: 表单上传
+═══════════════════════════════════════════════ -->
+<div class="page" id="page-upload">
+  <div class="container">
+    <h1 class="page-title">表单上传</h1>
+
+    <!-- 6 File Upload Cards -->
+    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px;">
+
+      <!-- 实绩 -->
+      <div class="form-section">
+        <h3>📈 实绩表单 <span class="badge badge-gray" id="badge-shiji" style="float:right;font-size:11px;">未上传</span></h3>
+        <div class="upload-zone" id="zone-shiji" style="padding:10px 14px;"
+             ondragover="event.preventDefault();this.classList.add('dragover')"
+             ondragleave="this.classList.remove('dragover')"
+             ondrop="handleFileDrop(event,'shiji')">
+          <div style="font-size:22px;margin-bottom:4px;">📊</div>
+          <p style="font-size:13px;">拖拽或点击选择</p>
+          <div class="file-input-wrap" style="margin-top:6px;">
+            <button class="btn btn-ghost" style="font-size:12px;">选择文件</button>
+            <input type="file" accept=".xlsx,.xls" onchange="handleFileSelect(this.files[0],'shiji')">
+          </div>
+        </div>
+        <div class="upload-item" id="item-shiji" style="display:none;margin-top:8px;">
+          <div class="file-icon">📊</div>
+          <div class="file-info">
+            <div class="file-name" id="fname-shiji">--</div>
+            <div class="file-meta" id="fm-shiji">--</div>
+          </div>
+          <div class="file-status ok" id="fstatus-shiji">✓</div>
+        </div>
+        <button class="btn btn-danger-outline btn-sm delete-btn" onclick="deleteUpload('shiji')" style="margin-top:6px;">🗑 删除</button>
+        <div class="dr-block" id="dr-shiji" style="margin-top:4px;padding-top:4px;border-top:1px solid var(--border-subtle);font-size:11px;color:var(--text-dim);line-height:1.6;">等待上传…</div>
+      </div>
+
+      <!-- 规划 -->
+      <div class="form-section">
+        <h3>🎯 规划表单 <span class="badge badge-gray" id="badge-guihua" style="float:right;font-size:11px;">未上传</span></h3>
+        <div class="upload-zone" id="zone-guihua" style="padding:10px 14px;"
+             ondragover="event.preventDefault();this.classList.add('dragover')"
+             ondragleave="this.classList.remove('dragover')"
+             ondrop="handleFileDrop(event,'guihua')">
+          <div style="font-size:22px;margin-bottom:4px;">🎯</div>
+          <p style="font-size:13px;">拖拽或点击选择</p>
+          <div class="file-input-wrap" style="margin-top:6px;">
+            <button class="btn btn-ghost" style="font-size:12px;">选择文件</button>
+            <input type="file" accept=".xlsx,.xls" onchange="handleFileSelect(this.files[0],'guihua')">
+          </div>
+        </div>
+        <div class="upload-item" id="item-guihua" style="display:none;margin-top:8px;">
+          <div class="file-icon">🎯</div>
+          <div class="file-info">
+            <div class="file-name" id="fname-guihua">--</div>
+            <div class="file-meta" id="fm-guihua">--</div>
+          </div>
+          <div class="file-status ok" id="fstatus-guihua">✓</div>
+        </div>
+        <button class="btn btn-danger-outline btn-sm delete-btn" onclick="deleteUpload('guihua')" style="margin-top:6px;">🗑 删除</button>
+        <div class="dr-block" id="dr-guihua" style="margin-top:4px;padding-top:4px;border-top:1px solid var(--border-subtle);font-size:11px;color:var(--text-dim);line-height:1.6;">等待上传…</div>
+      </div>
+
+      <!-- 蓝图 -->
+      <div class="form-section">
+        <h3>🏆 蓝图表单 <span class="badge badge-gray" id="badge-lantu" style="float:right;font-size:11px;">未上传</span></h3>
+        <div class="upload-zone" id="zone-lantu" style="padding:10px 14px;"
+             ondragover="event.preventDefault();this.classList.add('dragover')"
+             ondragleave="this.classList.remove('dragover')"
+             ondrop="handleFileDrop(event,'lantu')">
+          <div style="font-size:22px;margin-bottom:4px;">🏆</div>
+          <p style="font-size:13px;">拖拽或点击选择</p>
+          <div class="file-input-wrap" style="margin-top:6px;">
+            <button class="btn btn-ghost" style="font-size:12px;">选择文件</button>
+            <input type="file" accept=".xlsx,.xls" onchange="handleFileSelect(this.files[0],'lantu')">
+          </div>
+        </div>
+        <div class="upload-item" id="item-lantu" style="display:none;margin-top:8px;">
+          <div class="file-icon">🏆</div>
+          <div class="file-info">
+            <div class="file-name" id="fname-lantu">--</div>
+            <div class="file-meta" id="fm-lantu">--</div>
+          </div>
+          <div class="file-status ok" id="fstatus-lantu">✓</div>
+        </div>
+        <button class="btn btn-danger-outline btn-sm delete-btn" onclick="deleteUpload('lantu')" style="margin-top:6px;">🗑 删除</button>
+        <div class="dr-block" id="dr-lantu" style="margin-top:4px;padding-top:4px;border-top:1px solid var(--border-subtle);font-size:11px;color:var(--text-dim);line-height:1.6;">等待上传…</div>
+      </div>
+
+      <!-- 支付宝账单 -->
+      <div class="form-section">
+        <h3>💰 支付宝账单 <span class="badge badge-gray" id="badge-alip" style="float:right;font-size:11px;">未上传</span></h3>
+        <div class="upload-zone" id="zone-alip" style="padding:10px 14px;"
+             ondragover="event.preventDefault();this.classList.add('dragover')"
+             ondragleave="this.classList.remove('dragover')"
+             ondrop="handleFileDrop(event,'alip')">
+          <div style="font-size:22px;margin-bottom:4px;">💰</div>
+          <p style="font-size:13px;">拖拽或点击选择</p>
+          <div class="file-input-wrap" style="margin-top:6px;">
+            <button class="btn btn-ghost" style="font-size:12px;">选择文件</button>
+            <input type="file" accept=".xlsx,.xls" onchange="handleFileSelect(this.files[0],'alip')">
+          </div>
+        </div>
+        <div class="upload-item" id="item-alip" style="display:none;margin-top:8px;">
+          <div class="file-icon">💰</div>
+          <div class="file-info">
+            <div class="file-name" id="fname-alip">--</div>
+            <div class="file-meta" id="fm-alip">--</div>
+          </div>
+          <div class="file-status ok" id="fstatus-alip">✓</div>
+        </div>
+        <button class="btn btn-danger-outline btn-sm delete-btn" onclick="deleteUpload('alip')" style="margin-top:6px;">🗑 删除</button>
+        <div class="dr-block" id="dr-alip" style="margin-top:4px;padding-top:4px;border-top:1px solid var(--border-subtle);font-size:11px;color:var(--text-dim);line-height:1.6;">等待上传…</div>
+      </div>
+
+      <!-- 库存 -->
+      <div class="form-section">
+        <h3>📦 库存表单 <span class="badge badge-gray" id="badge-kucun" style="float:right;font-size:11px;">未上传</span></h3>
+        <div class="upload-zone" id="zone-kucun" style="padding:10px 14px;"
+             ondragover="event.preventDefault();this.classList.add('dragover')"
+             ondragleave="this.classList.remove('dragover')"
+             ondrop="handleFileDrop(event,'kucun')">
+          <div style="font-size:22px;margin-bottom:4px;">📦</div>
+          <p style="font-size:13px;">拖拽或点击选择</p>
+          <div class="file-input-wrap" style="margin-top:6px;">
+            <button class="btn btn-ghost" style="font-size:12px;">选择文件</button>
+            <input type="file" accept=".xlsx,.xls" onchange="handleFileSelect(this.files[0],'kucun')">
+          </div>
+        </div>
+        <div class="upload-item" id="item-kucun" style="display:none;margin-top:8px;">
+          <div class="file-icon">📦</div>
+          <div class="file-info">
+            <div class="file-name" id="fname-kucun">--</div>
+            <div class="file-meta" id="fm-kucun">--</div>
+          </div>
+          <div class="file-status ok" id="fstatus-kucun">✓</div>
+        </div>
+        <button class="btn btn-danger-outline btn-sm delete-btn" onclick="deleteUpload('kucun')" style="margin-top:6px;">🗑 删除</button>
+        <div class="dr-block" id="dr-kucun" style="margin-top:4px;padding-top:4px;border-top:1px solid var(--border-subtle);font-size:11px;color:var(--text-dim);line-height:1.6;">等待上传…</div>
+      </div>
+
+      <!-- 滞销库存（与库存表单并列） -->
+      <div class="form-section">
+        <h3>📅 滞销/残次 <span class="badge badge-gray" id="badge-zxkc" style="float:right;font-size:11px;">未上传</span></h3>
+        <div class="upload-zone" id="zone-zxkc" style="padding:10px 14px;"
+             ondragover="event.preventDefault();this.classList.add('dragover')"
+             ondragleave="this.classList.remove('dragover')"
+             ondrop="handleFileDrop(event,'zxkc')">
+          <div style="font-size:22px;margin-bottom:4px;">⚠️</div>
+          <p style="font-size:13px;">拖拽或点击选择</p>
+          <div class="file-input-wrap" style="margin-top:6px;">
+            <button class="btn btn-ghost" style="font-size:12px;">选择文件</button>
+            <input type="file" accept=".xlsx,.xls" onchange="handleFileSelect(this.files[0],'zxkc')">
+          </div>
+        </div>
+        <div class="upload-item" id="item-zxkc" style="display:none;margin-top:8px;">
+          <div class="file-icon">⚠️</div>
+          <div class="file-info">
+            <div class="file-name" id="fname-zxkc">--</div>
+            <div class="file-meta" id="fm-zxkc">--</div>
+          </div>
+          <div class="file-status ok" id="fstatus-zxkc">✓</div>
+        </div>
+        <button class="btn btn-danger-outline btn-sm delete-btn" onclick="deleteUpload('zxkc')" style="margin-top:6px;">🗑 删除</button>
+        <div class="dr-block" id="dr-zxkc" style="margin-top:4px;padding-top:4px;border-top:1px solid var(--border-subtle);font-size:11px;color:var(--text-dim);line-height:1.6;">等待上传…</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         Config Table: 品类配置
+    ══════════════════════════════════ -->
+    <h2 class="section-title" style="margin-top:28px;">📋 品类配置表</h2>
+    <div class="form-section config-section">
+      <div class="table-wrap" style="max-height:400px;overflow-y:auto;">
+        <table class="config-table" id="configTable">
+          <thead>
+            <tr>
+              <th style="width:18%;">品类</th>
+              <th style="width:12%;">归属一级</th>
+              <th style="width:14%;">负责人</th>
+              <th style="width:14%;">平台扣点</th>
+              <th style="width:14%;">税率</th>
+              <th style="width:14%;">货损率</th>
+              <th style="width:14%;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="configTableBody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="saveConfigTable()">💾 保存配置</button>
+        <button class="btn btn-outline btn-sm" onclick="showGroupModal()">📁 新增品类配置</button>
+        <span id="configSaveStatus" style="display:none;font-size:12px;color:var(--green);">✓ 已保存</span>
+        <span style="font-size:11px;color:var(--text-dim);">修改后点击保存</span>
+      </div>
+
+      <!-- 新增分组弹窗 -->
+      <style>.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.4);z-index:9999;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;}.btn-outline{border:1px solid var(--accent);color:var(--accent);background:transparent;}.btn-outline:hover{background:#f0f0f0;}.btn-xs{font-size:11px;padding:2px 8px;}</style><div id="groupModalOverlay" class="modal-overlay" style="display:none;" onclick="closeGroupModal(event)">
+        <div class="modal-box" style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:12px;padding:24px;max-width:520px;margin:10vh auto;box-shadow:0 8px 32px rgba(0,0,0,0.3);" onclick="event.stopPropagation()">
+          <h3 style="margin-bottom:16px;">📁 新增一级品类分组</h3>
+          <div style="display:grid;gap:12px;">
+            <div>
+              <label style="font-size:12px;color:var(--text-dim);display:block;margin-bottom:4px;">一级品类名称</label>
+              <input id="groupNameInput" type="text" class="config-input" style="width:100%;" placeholder="如：插座类、照明类">
+            </div>
+            <div>
+              <label style="font-size:12px;color:var(--text-dim);display:block;margin-bottom:4px;">选择二级品类（从已有品类选取）</label>
+              <div id="groupChildrenCheckboxes" style="max-height:180px;overflow-y:auto;border:1px solid var(--border-subtle);border-radius:6px;padding:8px;">
+                <div style="color:var(--text-dim);font-size:12px;">加载中…</div>
+              </div>
+            </div>
+            <div>
+                <label style="font-size:12px;color:var(--text-dim);display:block;margin-bottom:4px;">负责人 <span id="groupPersonStatus" style="color:var(--green);font-size:11px;"></span></label>
+                <input id="groupPersonInput" type="text" class="config-input" style="width:100%;background:var(--bg-surface);cursor:default;" placeholder="选中二级品类后自动继承" readonly>
+              </div>
+              <div style="grid-column:1/-1;background:var(--bg-surface);border-radius:6px;padding:10px;font-size:12px;color:var(--text-dim);">
+                💡 扣点/税率/货损率 由二级类目自动计算汇总，无需手动填写
+              </div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end;">
+            <button class="btn btn-ghost btn-sm" onclick="closeGroupModal()">取消</button>
+            <button class="btn btn-primary btn-sm" onclick="confirmAddGroup()">确认新增</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- File Sheet Info -->
+    <h2 class="section-title" style="margin-top:28px;">📊 数据查询</h2>
+    <div class="form-section" id="querySection">
+      <div id="sheetList" style="display:none;"></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
+        <label style="font-weight:600;font-size:13px;">选择表单：</label>
+        <select id="queryTypeSelect" style="padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg-surface);font-size:13px;min-width:140px;cursor:pointer;" onchange="loadQueryData()">
+          <option value="">-- 请选择 --</option>
+          <option value="shiji">📈 实绩</option>
+          <option value="guihua">🎯 规划</option>
+          <option value="lantu">🏆 蓝图</option>
+          <option value="alip">💰 支付宝账单</option>
+          <option value="kucun">📦 库存</option>
+          <option value="zxkc">📅 滞销/残次</option>
+        </select>
+        <span id="queryTotalInfo" style="font-size:12px;color:var(--text-dim);">未选择</span>
+        <span style="font-size:11px;color:var(--text-muted);margin-left:auto;">💡 点击表头排序 · 筛选框过滤 · 冻结前列+表头</span>
+      </div>
+      <div id="queryTableWrap" style="max-width:100%;overflow:auto;max-height:70vh;border:1px solid var(--border-subtle);border-radius:8px;position:relative;">
+        <table id="queryDataTable" class="data-table query-table" style="width:100%;border-collapse:separate;border-spacing:0;font-size:12px;">
+          <thead id="queryTableHead"><tr><td colspan="8" style="text-align:center;padding:40px 0;color:var(--text-dim);">请从上方下拉框选择表单类型</td></tr></thead>
+          <tbody id="queryTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+<style>
+.query-table th { position:sticky; top:0; z-index:3; background:var(--bg-surface); border-bottom:2px solid var(--border); padding:6px 8px; white-space:nowrap; cursor:pointer; user-select:none; }
+.query-table th .filter-input { display:block; margin-top:3px; padding:2px 6px; font-size:11px; border:1px solid var(--border-subtle); border-radius:4px; width:100%; min-width:50px; box-sizing:border-box; background:var(--bg-canvas); }
+.query-table th .sort-icon { margin-left:4px; opacity:0.4; }
+.query-table th .sort-icon.active { opacity:1; color:var(--accent); }
+.query-table td { padding:4px 8px; border-bottom:1px solid var(--border-subtle); white-space:nowrap; }
+.query-table th:first-child,
+.query-table td:first-child { position:sticky; left:0; z-index:2; background:var(--bg-surface); }
+.query-table th:nth-child(2),
+.query-table td:nth-child(2) { position:sticky; left:80px; z-index:2; background:var(--bg-surface); }
+.query-table th:first-child { z-index:4; }
+.query-table th:nth-child(2) { z-index:4; }
+.query-table td:first-child { z-index:2; }
+.query-table td:nth-child(2) { z-index:2; left:80px; }
+.query-table tr:hover td { background:#f0f0f0; }
+.query-table tr:hover td:first-child,
+.query-table tr:hover td:nth-child(2) { background:#f0f0f0; }
+</style>
+
+<script>
+
+var __queryState = { type: "", data: [], filtered: null, sortedBy: null, sortedDir: "asc", filters: {} };
+
+function loadQueryData() {
+  var sel = document.getElementById("queryTypeSelect");
+  var type = sel.value;
+  if (!type) {
+    document.getElementById("queryTotalInfo").textContent = "未选择";
+    document.getElementById("queryTableHead").innerHTML = '<tr><td colspan="8" style="text-align:center;padding:40px 0;color:var(--text-dim);">请选择表单类型</td></tr>';
+    document.getElementById("queryTableBody").innerHTML = ""; return;
+  }
+  __queryState.type = type;
+  document.getElementById("queryTotalInfo").textContent = "加载中…";
+  var selPeriod = document.getElementById('selPeriod');
+  var period = selPeriod ? selPeriod.value : '';
+  var url = "/api/query-raw/" + encodeURIComponent(type) + (period ? '?period=' + encodeURIComponent(period) : '');
+  fetch(url).then(function(r) { return r.json(); }).then(function(d) {
+    __queryState.data = d.rows || [];
+    __queryState.filtered = null;
+    __queryState.sortedBy = null;
+    __queryState.filters = {};
+    document.getElementById("queryTotalInfo").textContent = d.total + " 行 · " + d.columns.length + " 列";
+    renderQueryTable(d.columns, __queryState.data);
+  }).catch(function(e) {
+    document.getElementById("queryTotalInfo").textContent = "加载失败";
+    alert("加载失败: " + e.message);
+  });
+}
+function renderQueryTable(cols, rows) {
+  var thead = document.getElementById("queryTableHead"), tbody = document.getElementById("queryTableBody");
+  if (!cols || !cols.length) { thead.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:40px 0;color:var(--text-dim);">无数据</td></tr>'; tbody.innerHTML = ""; return; }
+  var h = "<tr>";
+  for (var ci = 0; ci < cols.length; ci++) {
+    var fv = __queryState.filters[ci] || "";
+    var sIcon = __queryState.sortedBy === ci ? (__queryState.sortedDir === "asc" ? " ▲" : " ▼") : " ⇅";
+    var sClass = __queryState.sortedBy === ci ? "active" : "";
+    var sv = String(cols[ci]).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    var fvv = String(fv).replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    h += '<th onclick="sortQueryTable(' + ci + ')" style="min-width:60px;"><div style="display:flex;align-items:center;justify-content:space-between;"><span>' + sv + '</span><span class="sort-icon ' + sClass + '">' + sIcon + '</span></div><input class="filter-input" value="' + fvv + '" placeholder="筛选…" onclick="event.stopPropagation()" oninput="filterQueryTable(' + ci + ',this.value)"></th>';
+  }
+  h += "</tr>";
+  thead.innerHTML = h;
+  var displayRows = __queryState.filtered || rows;
+  if (!displayRows.length) { tbody.innerHTML = '<tr><td colspan="' + cols.length + '" style="text-align:center;padding:40px 0;color:var(--text-dim);">无匹配数据</td></tr>'; return; }
+  function fmtNum(v,i){var s=String(v).trim();if(s===""||s==="--")return s;var n=parseFloat(s.replace(/,/g,""));if(isNaN(n))return escHtml(s);if(n>-1&&n<1&&n!==0)return(n*100).toFixed(1)+"%";if(cols&&cols[i]&&(cols[i].indexOf("周转月数")>=0||cols[i].indexOf("月数")>=0))return n.toLocaleString("zh-CN",{minimumFractionDigits:1,maximumFractionDigits:1});return Math.round(n).toLocaleString("zh-CN");}var b="";
+  for (var ri = 0; ri < displayRows.length; ri++) {
+    var row = displayRows[ri];
+    b += "<tr>";
+    for (var ci2 = 0; ci2 < cols.length; ci2++) {
+      var val = row[ci2] !== undefined ? row[ci2] : "";
+      var ev = fmtNum(val, ci2);
+      var av = String(val).replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+      b += '<td title="' + av + '">' + ev + "</td>";
+    }
+    b += "</tr>";
+  }
+  tbody.innerHTML = b;
+}
+function sortQueryTable(colIdx) {
+  var rows = __queryState.filtered || __queryState.data;
+  if (!rows.length) return;
+  __queryState.sortedBy === colIdx
+    ? (__queryState.sortedDir = __queryState.sortedDir === "asc" ? "desc" : "asc")
+    : (__queryState.sortedBy = colIdx, __queryState.sortedDir = "asc");
+  var dir = __queryState.sortedDir === "asc" ? 1 : -1;
+  var sorted = rows.slice().sort(function(a, b) {
+    var va = (a[colIdx] || "").toString(), vb = (b[colIdx] || "").toString();
+    var na = parseFloat(va.replace(/,/g,"")), nb = parseFloat(vb.replace(/,/g,""));
+    if (!isNaN(na) && !isNaN(nb)) return (na - nb) * dir;
+    return va.localeCompare(vb, "zh-CN") * dir;
+  });
+  __queryState.filtered = sorted;
+  renderQueryTable(getQueryCols(), __queryState.filtered);
+}
+function getQueryCols() {
+  var ths = document.querySelectorAll("#queryTableHead th"), r = [];
+  for (var i = 0; i < ths.length; i++) {
+    var sp = ths[i].querySelector("span");
+    r.push(sp ? sp.textContent.trim().replace(/[⇅▲▼]/g,"").trim() : "");
+  }
+  return r;
+}
+function filterQueryTable(colIdx, value) {
+  __queryState.filters[colIdx] = value;
+  var rows = __queryState.data;
+  if (!rows.length) return;
+  var activeKeys = Object.keys(__queryState.filters).filter(function(k) { return __queryState.filters[k].trim() !== ""; });
+  if (activeKeys.length === 0) { __queryState.filtered = null; }
+  else {
+    __queryState.filtered = rows.filter(function(row) {
+      return activeKeys.every(function(k) {
+        return (row[parseInt(k)] || "").toString().toLowerCase().indexOf(__queryState.filters[parseInt(k)].toLowerCase()) >= 0;
+      });
+    });
+  }
+  if (__queryState.sortedBy !== null && __queryState.filtered) {
+    var dir = __queryState.sortedDir === "asc" ? 1 : -1;
+    __queryState.filtered = __queryState.filtered.slice().sort(function(a, b) {
+      var va = (a[__queryState.sortedBy] || "").toString(), vb = (b[__queryState.sortedBy] || "").toString();
+      var na = parseFloat(va.replace(/,/g,"")), nb = parseFloat(vb.replace(/,/g,""));
+      if (!isNaN(na) && !isNaN(nb)) return (na - nb) * dir;
+      return va.localeCompare(vb, "zh-CN") * dir;
+    });
+  }
+  var displayRows = __queryState.filtered || rows;
+  document.getElementById("queryTotalInfo").textContent = displayRows.length + " / " + rows.length + " 行";
+  renderQueryTable(getQueryCols(), displayRows);
+}
+
+</script>
+<!-- Upload Records -->
+  <div class="form-section" style="margin-top:24px;">
+    <h3>📋 上传记录</h3>
+    <div class="table-wrap">
+      <table class="data-table" id="uploadRecordTable">
+        <thead>
+          <tr>
+            <th style="width:16%;">文档名</th>
+            <th style="width:12%;">表单类型</th>
+            <th style="width:7%;text-align:right;">新增</th>
+            <th style="width:7%;text-align:right;">重复</th>
+            <th style="width:7%;text-align:right;">保留旧</th>
+            <th style="width:11%;">上传时间</th>
+            <th style="width:8%;">操作</th>
+          </tr>
+        </thead>
+        <tbody id="uploadRecordBody"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:6px;display:flex;gap:8px;align-items:center;">
+      <button class="btn btn-ghost btn-sm" onclick="clearUploadRecords()">🗑 清空记录</button>
+      <span style="font-size:11px;color:var(--text-dim);">最多保留50条记录</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- Overwrite Confirm Modal -->
+<div id="overwriteModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;">
+  <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:14px;padding:28px 32px;max-width:400px;width:90%;box-shadow:var(--shadow-elevated);">
+    <h3 style="font-size:16px;margin-bottom:10px;">⚠️ 检测到已有数据</h3>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;" id="modalMsg">实绩表单 已上传，是否覆盖？</p>
+    <p style="font-size:12px;color:var(--text-dim);margin-bottom:20px;" id="modalOldInfo"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="closeOverwriteModal()">取消</button>
+      <button class="btn btn-primary" id="confirmOverwriteBtn" onclick="confirmOverwrite()">确认覆盖</button>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+<!-- PAGE: 会议记录 -->
+<div class="page" id="page-meeting">
+  <div class="container">
+
+    <h1 class="page-title">📝 会议记录</h1>
+  <p class="page-sub">记录会议纪要，明确工作内容、负责人与完成时间节点</p>
+
+  <!-- ════════════ 当前编辑 ════════════ -->
+  <div class="form-section" style="margin-bottom:20px;" id="editSection">
+    <h3>
+      <span id="editTitle">新建会议记录</span>
+      <input type="hidden" id="editId" value="">
+    </h3>
+
+    <!-- 会议元数据 -->
+    <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;">
+      <div class="form-field">
+        <label>📅 会议时间</label>
+        <input type="date" id="inputDate">
+      </div>
+      <div class="form-field">
+        <label>✏️ 记录人</label>
+        <input type="text" id="inputRecorder" placeholder="记录人姓名">
+      </div>
+      <div class="form-field">
+        <label>👥 参会人</label>
+        <input type="text" id="inputAttendees" placeholder="张三、李四、王五">
+      </div>
+    </div>
+
+    <!-- 会议内容 -->
+    <div class="form-field" style="margin-bottom:16px;">
+      <label>📋 会议内容 / 讨论事项</label>
+      <textarea id="inputNotes" rows="4" placeholder="记录会议讨论的主要内容…" style="min-height:80px;"></textarea>
+    </div>
+
+    <!-- 工作项列表 -->
+    <h2 class="section-title" style="margin-top:0;">工作事项清单</h2>
+    <div class="table-wrap" style="margin-bottom:10px;">
+      <table class="item-table" id="itemTable">
+        <thead>
+          <tr>
+            <th style="width:52%;">工作内容</th>
+            <th style="width:14%;padding-right:16px;">完成时间</th>
+            <th style="width:14%;">负责人</th>
+            <th style="width:10%;">状态</th>
+            <th style="width:10%;">操作</th>
+          </tr>
+        </thead>
+        <tbody id="itemTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-ghost btn-sm" onclick="addItem()">➕ 添加工作项</button>
+      <span style="flex:1;"></span>
+      <button class="btn btn-primary" onclick="saveRecord()">💾 保存会议记录</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearForm()">🗑 清空</button>
+      <span id="saveStatus" style="font-size:12px;color:var(--green);display:none;">✓ 已保存</span>
+    </div>
+  </div>
+
+  <!-- ════════════ 历史记录 ════════════ -->
+  <h2 class="section-title">📂 历史会议记录</h2>
+  <div class="form-section" style="margin-bottom:32px;">
+    <div id="recordList" class="record-list">
+      <div style="text-align:center;padding:30px 0;color:var(--text-dim);font-size:13px;">
+        暂无会议记录
+      </div>
+    </div>
+  </div>
+
+  <div style="padding-top:16px;border-top:1px solid var(--border-subtle);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+    <span style="font-size:11px;color:var(--text-dim);">会议记录 · 展示稿 v1.0</span>
+    <span style="font-size:11px;color:var(--text-dim);">数据自动保存至本地</span>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// State
+// ════════════════════════════════════════════
+let currentItems = [];  // work items for current editing session
+let editingId = null;
+
+// ════════════════════════════════════════════
+// Data (server-backed)
+// ════════════════════════════════════════════
+let _meetingRecords = []; // client-side cache
+
+function getRecords() {
+  return _meetingRecords;
+}
+
+async function fetchServerRecords() {
+  try {
+    const res = await fetch('/api/meetings');
+    if (res.ok) {
+      _meetingRecords = await res.json();
+    }
+  } catch(e) { console.error('fetchRecords:', e); }
+}
+
+async function saveRecordToServer(record) {
+  try {
+    await fetch('/api/meetings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(record)
+    });
+    await fetchServerRecords();
+  } catch(e) { console.error('saveRecordToServer:', e); }
+}
+
+async function deleteRecordFromServer(id) {
+  try {
+    await fetch('/api/meetings/' + encodeURIComponent(id), { method: 'DELETE' });
+    await fetchServerRecords();
+  } catch(e) { console.error('deleteRecordFromServer:', e); }
+}
+
+// ════════════════════════════════════════════
+// Work Items Management
+// ════════════════════════════════════════════
+function addItem(content, person, deadline, status) {
+  currentItems.push({
+    id: 'item_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+    content: content || '',
+    person: person || '',
+    deadline: deadline || '',
+    status: status || 'pending'
+  });
+  renderItems();
+}
+
+function removeItem(id) {
+  currentItems = currentItems.filter(i => i.id !== id);
+  renderItems();
+}
+
+function updateItem(id, field, value) {
+  const item = currentItems.find(i => i.id === id);
+  if (item) item[field] = value;
+}
+
+function toggleStatus(id) {
+  const item = currentItems.find(i => i.id === id);
+  if (item) {
+    const map = { pending: 'done', done: 'pending', overdue: 'pending' };
+    item.status = map[item.status] || 'pending';
+  }
+  renderItems();
+}
+
+function renderItems() {
+  const tbody = document.getElementById('itemTableBody');
+  if (currentItems.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-dim);font-size:12px;">
+      暂无工作项，点击「添加工作项」新增
+    </td></tr>`;
+    return;
+  }
+  tbody.innerHTML = currentItems.map(item => {
+    const statusLabel = { pending: '待办', done: '已完成', overdue: '逾期' };
+    const statusDot = { pending: 'pending', done: 'done', overdue: 'overdue' };
+    return `<tr>
+      <td><input class="item-input" type="text" value="${escHtml(item.content)}" placeholder="工作内容" onchange="updateItem('${item.id}','content',this.value)"></td>
+      <td style="padding:6px 14px 6px 6px;"><input class="item-input" type="date" value="${item.deadline}" style="font-size:11px;padding:2px 0;width:auto;min-width:110px;" onchange="updateItem('${item.id}','deadline',this.value)"></td>
+      <td><input class="item-input" type="text" value="${escHtml(item.person)}" placeholder="负责人" onchange="updateItem('${item.id}','person',this.value)"></td>
+      <td style="padding:6px 6px;"><span class="badge ${statusClass(item.status)}" style="cursor:pointer;font-size:10px;padding:2px 6px;" onclick="toggleStatus('${item.id}')">
+        <span class="status-dot ${statusDot[item.status] || 'pending'}"></span>${statusLabel[item.status] || '待办'}
+      </span></td>
+      <td style="padding:6px 6px;"><button class="btn btn-danger btn-xs" style="font-size:10px;padding:2px 6px;" onclick="removeItem('${item.id}')">删除</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function statusClass(s) {
+  return { pending: 'badge-yellow', done: 'badge-green', overdue: 'badge-red' }[s] || 'badge-yellow';
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ════════════════════════════════════════════
+// Save / Load Record
+// ════════════════════════════════════════════
+async function saveRecord() {
+  const date = document.getElementById('inputDate').value;
+  const recorder = document.getElementById('inputRecorder').value.trim();
+  const attendees = document.getElementById('inputAttendees').value.trim();
+  const notes = document.getElementById('inputNotes').value.trim();
+  const editId = document.getElementById('editId').value;
+
+  if (!date) { showToast('请填写会议时间', 'err'); return; }
+  if (!recorder) { showToast('请填写记录人', 'err'); return; }
+
+  // Filter out empty items
+  const validItems = currentItems.filter(i => i.content.trim() !== '');
+
+  const record = {
+    id: 'meet_' + Date.now(),
+    date,
+    recorder,
+    attendees,
+    notes,
+    items: validItems,
+  };
+
+  await saveRecordToServer(record);
+  renderRecordList();
+  clearForm();
+
+  const status = document.getElementById('saveStatus');
+  status.style.display = 'inline';
+  setTimeout(() => { status.style.display = 'none'; }, 2500);
+  showToast('✅ 会议记录已保存');
+}
+
+function loadRecord(id) {
+  const records = getRecords();
+  const rec = records.find(r => r.id === id);
+  if (!rec) return;
+
+  editingId = rec.id;
+  document.getElementById('editId').value = rec.id;
+  document.getElementById('editTitle').textContent = '基于历史记录新建 · ' + rec.date;
+  document.getElementById('inputDate').value = rec.date || '';
+  document.getElementById('inputRecorder').value = rec.recorder || '';
+  document.getElementById('inputAttendees').value = rec.attendees || '';
+  document.getElementById('inputNotes').value = rec.notes || '';
+
+  currentItems = (rec.items || []).map(i => ({ ...i }));
+  renderItems();
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function deleteRecord(id) {
+  if (!confirm('确认删除这条会议记录？')) return;
+  await deleteRecordFromServer(id);
+  renderRecordList();
+  if (document.getElementById('editId').value === id) clearForm();
+  showToast('已删除');
+}
+
+// ════════════════════════════════════════════
+// Init Meeting Page
+// ════════════════════════════════════════════
+async function initMeetingPage() {
+  await fetchServerRecords();
+  renderRecordList();
+  // Load last edited record if exists
+  var editId = document.getElementById('editId');
+  if (editId && editId.value) {
+    var records = getRecords();
+    var found = records.find(function(r) { return r.id === editId.value; });
+    if (found) {
+      loadRecord(found.id);
+      return;
+    }
+  }
+  clearForm();
+}
+
+// ════════════════════════════════════════════
+// Render Record List
+// ════════════════════════════════════════════
+function renderRecordList() {
+  const records = getRecords();
+  const container = document.getElementById('recordList');
+
+  if (records.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:30px 0;color:var(--text-dim);font-size:13px;">暂无会议记录</div>';
+    return;
+  }
+
+  container.innerHTML = records.map(r => {
+    const doneCount = (r.items || []).filter(i => i.status === 'done').length;
+    const totalCount = (r.items || []).length;
+    const attendees = r.attendees ? r.attendees.substring(0, 20) + (r.attendees.length > 20 ? '…' : '') : '未填写';
+    return `<div class="record-card" onclick="loadRecord('${r.id}')">
+      <div class="rc-icon">📋</div>
+      <div class="rc-info">
+        <div class="rc-title">${r.date} · ${r.recorder || '未填'} 记录</div>
+        <div class="rc-meta">参会：${attendees} · ${r.updatedAt}</div>
+      </div>
+      <div class="rc-count">${doneCount}/${totalCount} 项</div>
+      <button class="btn btn-danger btn-xs" onclick="event.stopPropagation();deleteRecord('${r.id}')" style="margin-left:4px;">删除</button>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════
+// Form Controls
+// ════════════════════════════════════════════
+function clearForm() {
+  editingId = null;
+  document.getElementById('editId').value = '';
+  document.getElementById('editTitle').textContent = '新建会议记录';
+  document.getElementById('inputDate').value = '';
+  document.getElementById('inputRecorder').value = '';
+  document.getElementById('inputAttendees').value = '';
+  document.getElementById('inputNotes').value = '';
+  currentItems = [];
+  renderItems();
+}
+
+function newRecord() {
+  clearForm();
+  // Set default date to today
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('inputDate').value = today;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (type === 'err' ? ' err' : '') + ' show';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ════════════════════════════════════════════
+// Init
+// ════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', async () => {
+  // Step 1: Populate periods, categories, persons
+  if (typeof loadPeriods === 'function') loadPeriods();
+  if (typeof populateFilters === 'function') populateFilters();
+  // Step 2: Load config from server (merge with localStorage)
+  if (typeof loadConfigFromServer === 'function') {
+    try { await loadConfigFromServer(); } catch(e) { console.error('loadConfigFromServer:', e); }
+    if (typeof populateFilters === 'function') populateFilters();
+  }
+  // Step 3: Load dashboard data
+  if (typeof loadDashboard === 'function') loadDashboard();
+  if (typeof onPeriodChange === 'function') {
+    var sel = document.getElementById('selPeriod');
+    if (sel && sel.value) onPeriodChange(sel.value);
+  }
+  // Step 4: Meeting page init
+  try { await fetchServerRecords(); } catch(e) {}
+  renderRecordList();
+  updateSheetList();
+  renderUploadRecords();
+  clearForm();
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('inputDate').value = today;
+  // Step 5: Load config table display
+  if (typeof loadConfigTable === 'function') loadConfigTable();
+});
+</script>
+</div></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+
+let WORKBOOK = null;
+let CURRENT_FILE = null;
+const API_BASE = '';
+
+const STORE_KEYS = { shiji:'dash_shiji', guihua:'dash_guihua', lantu:'dash_lantu', alip:'dash_alip', kucun:'dash_kucun', zxkc:'dash_zxkc' };
+const TYPE_NAMES = { shiji:'实绩', guihua:'规划', lantu:'蓝图', alip:'支付宝账单', kucun:'库存', zxkc:'滞销/残次' };
+
+let PENDING_FILE = null;
+let PENDING_TYPE = null;
+
+function fmt(v) { if(v==null||v===''||isNaN(v))return'--'; return Math.round(Number(v)).toLocaleString('zh-CN'); }
+function fmtPct(v) { if(v==null||isNaN(v))return'--'; return v.toFixed(1)+'%'; }
+function num(v) { return v==null||isNaN(v)?0:v; }
+
+
+
+// ── ③ 趋势图：前2月实绩+前1月实绩+当月实绩+次月规划（CSS柱状图） ──
+async function renderTrendSection() {
+  var wrap = document.getElementById('trendChartWrap'); if(wrap)wrap.style.overflow='hidden';
+  var rateWrap = document.getElementById('trendRateWrap');
+  if (!wrap) return;
+  wrap.innerHTML = '<div style="color:var(--text-dim);font-size:13px;text-align:center;padding:30px 0;">加载趋势数据…</div>';
+  if(rateWrap) rateWrap.innerHTML = '<div style="color:var(--text-dim);font-size:13px;text-align:center;padding:30px 0;">加载率数据…</div>';
+  try {
+    var selPeriod = document.getElementById('selPeriod');
+    var periodLabel = selPeriod && selPeriod.value ? selPeriod.value : '';
+    if (!periodLabel) { wrap.innerHTML = '<div style="color:var(--text-dim);font-size:13px;text-align:center;padding:30px 0;">请选择月份</div>'; return; }
+    
+    var selCat = document.getElementById('selCategory');
+    var catVal = selCat && selCat.value && selCat.value !== '全部品类' && selCat.value !== '全部' ? selCat.value : '';
+    // 全部品类: catVal=''，后面会 sumAllCats 汇总所有类目
+    
+    var pm = periodLabel.match(/(\d+)年(\d+)月/);
+    if (!pm) { wrap.innerHTML = '<div style="color:var(--text-dim);font-size:13px;text-align:center;padding:30px 0;">月份格式错误</div>'; return; }
+    var year = parseInt(pm[1]), month = parseInt(pm[2]);
+    
+    // Period-N-2 (前2月 = 3月 when current=5月)
+    var mN2 = month - 2, yN2 = year;
+    if (mN2 <= 0) { mN2 += 12; yN2 -= 1; }
+    var periodN2 = yN2 + '年' + mN2 + '月';
+    
+    // Period-N-1 (前1月 = 4月 when current=5月)
+    var mN1 = month - 1, yN1 = year;
+    if (mN1 <= 0) { mN1 += 12; yN1 -= 1; }
+    var periodN1 = yN1 + '年' + mN1 + '月';
+    
+    // Period-N+1 (次月 = 6月 when current=5月)
+    var mP1 = month + 1, yP1 = year;
+    if (mP1 > 12) { mP1 -= 12; yP1 += 1; }
+    var periodP1 = yP1 + '年' + mP1 + '月';
+    
+    // Labels for the 4 bars
+    var labels = [
+      mN2 + '月(实绩)',
+      mN1 + '月(实绩)',
+      month + '月(实绩)',
+      mP1 + '月(规划)'
+    ];
+    
+    // Fetch data for all 4 periods
+    var catsN2 = [], catsN1 = [], catsCur = [], catsP1 = [];
+    try { var r = await fetch('/api/category-data/shiji?period=' + encodeURIComponent(periodN2)); if(r.ok){var d=await r.json();if(d.categories)catsN2=d.categories;} }catch(e){}
+    try { var r = await fetch('/api/category-data/shiji?period=' + encodeURIComponent(periodN1)); if(r.ok){var d=await r.json();if(d.categories)catsN1=d.categories;} }catch(e){}
+    try { var r = await fetch('/api/category-data/shiji?period=' + encodeURIComponent(periodLabel)); if(r.ok){var d=await r.json();if(d.categories)catsCur=d.categories;} }catch(e){}
+    try { var r = await fetch('/api/category-data/guihua?period=' + encodeURIComponent(periodP1)); if(r.ok){var d=await r.json();if(d.categories)catsP1=d.categories;} }catch(e){}
+    
+    function findCat(arr,name){for(var i=0;i<arr.length;i++){if(arr[i].name.replace(/[\/\\ ]/g,"")===name.replace(/[\/\\ ]/g,""))return arr[i];}return null;}
+    function sumAllCats(arr){
+      var r={net_ship:0,gross:0,shipping_fee:0,platform_fee:0,mgr_ppl:0,mgr_sale:0,promo:0,youpin:0,self_deduct:0};
+      if(!arr||!arr.length)return r;
+      for(var i=0;i<arr.length;i++){var c=arr[i];if(c&&c.name&&c.name.indexOf('旗舰店')<0&&c.name!=='店铺'){r.net_ship+=c.net_ship||0;r.gross+=c.gross||0;r.shipping_fee+=c.shipping_fee||0;r.platform_fee+=c.platform_fee||0;r.mgr_ppl+=c.mgr_ppl||0;r.mgr_sale+=c.mgr_sale||0;r.promo+=c.promo||0;r.youpin+=c.youpin||0;r.self_deduct+=c.self_deduct||0;}}
+      return r;
+    }
+    function sumCats(arr,names){
+      var r={net_ship:0,gross:0,shipping_fee:0,platform_fee:0,mgr_ppl:0,mgr_sale:0,promo:0,youpin:0,self_deduct:0};
+      var found=false;
+      names.forEach(function(n){var c=findCat(arr,n);if(c){r.net_ship+=c.net_ship||0;r.gross+=c.gross||0;r.shipping_fee+=c.shipping_fee||0;r.platform_fee+=c.platform_fee||0;r.mgr_ppl+=c.mgr_ppl||0;r.mgr_sale+=c.mgr_sale||0;r.promo+=c.promo||0;r.youpin+=c.youpin||0;r.self_deduct+=c.self_deduct||0;found=true;}});
+      return found?r:null;
+    }
+    function getVals(cat){
+      if(!cat)return{net:0,gross:0,expense:0};
+      var exp=(cat.shipping_fee||0)+(cat.platform_fee||0)+(cat.mgr_ppl||0)+(cat.mgr_sale||0)+(cat.promo||0)+(cat.youpin||0)+(cat.self_deduct||0);
+      return{net:cat.net_ship||0,gross:cat.gross||0,expense:exp};
+    }
+    // If parent category, aggregate children
+    var cfgTrend=getFixedConfig();
+    var childMapTrend={};
+    (cfgTrend&&cfgTrend.categories||[]).forEach(function(c){if(c.parent){(childMapTrend[c.parent]=childMapTrend[c.parent]||[]).push(c.name);}});
+    var childrenTrend=childMapTrend[catVal]&&childMapTrend[catVal].length>0?childMapTrend[catVal]:null;
+    var cN2, cN1, cCur, cP1;
+    if(!catVal){
+      // 全部品类: 汇总所有类目
+      cN2=sumAllCats(catsN2); cN1=sumAllCats(catsN1);
+      cCur=sumAllCats(catsCur); cP1=sumAllCats(catsP1);
+    }else if(childrenTrend){
+      cN2=sumCats(catsN2,childrenTrend); cN1=sumCats(catsN1,childrenTrend);
+      cCur=sumCats(catsCur,childrenTrend); cP1=sumCats(catsP1,childrenTrend);
+    }else{
+      cN2=findCat(catsN2,catVal); cN1=findCat(catsN1,catVal);
+      cCur=findCat(catsCur,catVal); cP1=findCat(catsP1,catVal);
+    }
+    var vN2=getVals(cN2),vN1=getVals(cN1),vCur=getVals(cCur),vP1=getVals(cP1);
+    
+    var hasData = catVal?(childrenTrend?(cN2||cN1||cCur||cP1):(cN2||cN1||cCur||cP1)):(cN2.net_ship||cN1.net_ship||cCur.net_ship||cP1.net_ship);
+    if(!hasData){
+      wrap.innerHTML='<div style="color:var(--text-dim);font-size:13px;text-align:center;padding:30px 0;">暂无趋势数据</div>';
+      if(rateWrap)rateWrap.innerHTML='<div style="color:var(--text-dim);font-size:13px;text-align:center;padding:30px 0;">暂无趋势数据</div>';
+      return;
+    }
+    
+    // Colors: gray(N-2) -> purple-light(N-1) -> purple(Cur) -> amber-hatched(Plan)
+    var colors = ['#6b7280','#a78bfa','#9b72f5','#f59e0b'];
+    var opacities = [0.7, 0.85, 1.0, 1.0];
+    // For plan bar: use dashed border + hatched bg
+    var isPlan = [false, false, false, true];
+    
+    // ---- LEFT CHART: Amounts (net, gross, expense) ----
+    var metrics = [
+      {label:'净发货', vals:[vN2.net,vN1.net,vCur.net,vP1.net]},
+      {label:'毛利', vals:[vN2.gross,vN1.gross,vCur.gross,vP1.gross]},
+      {label:'总费用', vals:[vN2.expense,vN1.expense,vCur.expense,vP1.expense]}
+    ];
+    var maxVal = 0;
+    for(var mi=0;mi<metrics.length;mi++){for(var bi=0;bi<4;bi++){if(metrics[mi].vals[bi]>maxVal)maxVal=metrics[mi].vals[bi];}}
+    maxVal = Math.max(maxVal,1);
+    
+    wrap.innerHTML = renderBarChart(metrics, labels, colors, opacities, isPlan, maxVal, 200, false, 2, 20, 20);
+    wrap._chartArgs = {metrics:metrics, labels:labels, colors:colors, opacities:opacities, isPlan:isPlan, maxVal:maxVal, barHeight:200, isRate:false, innerGap:2, groupGap:20, barWidth:20};
+    
+    // ---- RIGHT CHART: Rates (gross_rate, expense_rate) ----
+    if(rateWrap){
+      function calcRate(net, val){ return net > 0 ? (val/net) : 0; }
+      var rateMetrics = [
+        {label:'毛利率', vals:[
+          calcRate(vN2.net,vN2.gross), calcRate(vN1.net,vN1.gross),
+          calcRate(vCur.net,vCur.gross), calcRate(vP1.net,vP1.gross)]},
+        {label:'总费用率', vals:[
+          calcRate(vN2.net,vN2.expense), calcRate(vN1.net,vN1.expense),
+          calcRate(vCur.net,vCur.expense), calcRate(vP1.net,vP1.expense)]}
+      ];
+      var maxRate = 0;
+      for(var mi=0;mi<rateMetrics.length;mi++){for(var bi=0;bi<4;bi++){if(rateMetrics[mi].vals[bi]>maxRate)maxRate=rateMetrics[mi].vals[bi];}}
+      maxRate = Math.max(maxRate, 0.01);
+      
+      rateWrap.innerHTML = renderBarChart(rateMetrics, labels, colors, opacities, isPlan, maxRate, 200, true, 2, 25, 20);
+    }
+    if (typeof autoScaleChart === 'function') { autoScaleChart(wrap); if (rateWrap) autoScaleChart(rateWrap); }
+  } catch(e) {
+    wrap.innerHTML='<div style="color:var(--red);font-size:13px;text-align:center;padding:30px 0;">趋势图加载失败</div>';
+    if(rateWrap)rateWrap.innerHTML='<div style="color:var(--red);font-size:13px;text-align:center;padding:30px 0;">趋势图加载失败</div>';
+    console.error('[TrendSection]', e);
+  }
+}
+
+// Shared bar chart renderer
+function renderBarChart(metrics, labels, colors, opacities, isPlan, maxVal, barHeight, isRate, innerGap, groupGap, barWidth, maxWidth) {
+  var legendHtml = '<div style="display:flex;gap:12px;justify-content:flex-start;margin-top:4px;font-size:11px;flex-wrap:wrap;">';
+  for(var li=0;li<labels.length;li++){
+    var ls = isPlan[li] ? 'border:1px dashed '+colors[li]+';background:rgba(245,158,11,0.12);' : 'background:'+colors[li]+';';
+    legendHtml += '<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;'+ls+'margin-right:3px;vertical-align:middle;"></span><span style="vertical-align:middle;">'+labels[li]+'</span></span>';
+  }
+  legendHtml += '</div>';
+  
+  var yTicks = 5, yStep = maxVal / yTicks;
+  var barWidth = arguments.length >= 11 ? arguments[10] : 22;
+  if(innerGap===undefined)innerGap=4;
+  if(groupGap===undefined)groupGap=50;
+  var h = '';
+  h += '<div style="position:relative;display:flex;flex-direction:column;align-items:flex-start;padding-top:14px;">';
+  
+  // Main bar area + y-axis
+  h += '<div style="display:flex;align-items:flex-end;gap:'+groupGap+'px;height:'+barHeight+'px;position:relative;padding-left:50px;margin-bottom:4px;">';
+  
+  // Y-axis grid lines (shared across all bars)
+  for(var yi=yTicks; yi>=0; yi--){
+    var yp = (yi / yTicks) * (barHeight - 28);
+    var val = yi * yStep;
+    var displayVal = isRate ? (val*100).toFixed(1)+'%' : fmt(Math.round(val));
+    h += '<div style="position:absolute;bottom:'+yp+'px;left:50px;right:0;border-bottom:1px dashed rgba(155,114,245,0.1);pointer-events:none;">'
+      + '<span style="position:absolute;left:-48px;bottom:-5px;font-size:9px;color:#9090a8;text-align:right;width:44px;">'+displayVal+'</span></div>';
+  }
+  
+  // Each metric group: 4 bars clustered together, 30px between groups
+  for(var mi=0; mi<metrics.length; mi++){
+    var m = metrics[mi];
+    h += '<div style="display:flex;flex-direction:column;align-items:center;">';
+    h += '<div style="display:flex;align-items:flex-end;gap:'+innerGap+'px;">';
+    for(var bi=0; bi<labels.length; bi++){
+      var v = m.vals[bi];
+      var bh = (v / maxVal) * (barHeight - 28);
+      var barStyle = 'width:'+barWidth+'px;height:'+Math.max(bh,2)+'px;border-radius:3px 3px 0 0;';
+      if(isPlan[bi]){
+        barStyle += 'border:2px dashed '+colors[bi]+';background:repeating-linear-gradient(45deg,transparent,transparent 3px,rgba(245,158,11,0.12) 3px,rgba(245,158,11,0.12) 6px);';
+      } else {
+        barStyle += 'background:'+colors[bi]+';opacity:'+opacities[bi]+';';
+      }
+      var displayV = isRate ? (v*100).toFixed(1)+'%' : fmt(v);
+      var _mr=(bi===1||bi===3)?';margin-right:'+(innerGap*4)+'px':'';h += '<div style="display:flex;flex-direction:column;align-items:center;gap:2px'+_mr+';">'
+        + '<div style="font-size:9px;color:var(--text-dim);white-space:nowrap;font-weight:510;">'+(v>0?displayV:'')+'</div>'
+        + '<div style="'+barStyle+'"></div></div>';
+    }
+    h += '</div>'; // end bar row for this metric
+    h += '<div style="font-size:11px;font-weight:510;color:var(--text-primary);margin-top:4px;text-align:center;">'+m.label+'</div>';
+    h += '</div>'; // end metric group
+  }
+  
+  h += '</div>'; // end main bar area
+  h += legendHtml;
+  h += '</div>'; // end outer container
+  return h;
+}
+
+// ── Chart auto-scale: iterative re-render with scaled params (no CSS transform → height unchanged) ──
+function autoScaleChart(el) {
+  if (!el) return;
+  var args = el._chartArgs;
+  if (!args) return;
+  
+  var cw = el.clientWidth;
+  if (cw <= 10) return;
+  
+  var bw = args.barWidth, ig = args.innerGap, gg = args.groupGap;
+  var maxIter = 4;
+  
+  for (var iter = 0; iter < maxIter; iter++) {
+    el.innerHTML = renderBarChart(args.metrics, args.labels, args.colors, args.opacities, args.isPlan, args.maxVal, args.barHeight, args.isRate, ig, gg, bw);
+    var content = el.firstElementChild;
+    if (!content) return;
+    var sw = content.scrollWidth;
+    if (sw <= cw + 2) return; // fits with 2px tolerance
+    var s = (cw - 4) / sw;
+    if (s >= 0.95) return; // close enough
+    ig = Math.min(ig, Math.max(1, Math.round(ig * s)));
+    gg = Math.min(gg, Math.max(2, Math.round(gg * s)));
+    // bw (barWidth) stays at 20px — user requirement
+  }
+  // One final render with last calculated params
+  el.innerHTML = renderBarChart(args.metrics, args.labels, args.colors, args.opacities, args.isPlan, args.maxVal, args.barHeight, args.isRate, ig, gg, bw);
+  
+  // Save final values back
+  args.innerGap = ig;
+  args.groupGap = gg;
+  
+  // If STILL overflows (text labels too wide for extreme cases), apply horizontal-only scale
+  var finalContent = el.firstElementChild;
+  if (finalContent) {
+    var finalSw = finalContent.scrollWidth;
+    if (finalSw > cw + 2) {
+      var sx = (cw - 4) / finalSw;
+      if (sx >= 0.7) { // only apply if scale isn't too aggressive
+        finalContent.style.transform = 'scaleX(' + sx + ')';
+        finalContent.style.transformOrigin = 'left top';
+      }
+    }
+  }
+}
+
+// ── Window resize: re-scale charts ──
+var _resizeTimer;
+window.addEventListener('resize', function(){
+  clearTimeout(_resizeTimer);
+  _resizeTimer = setTimeout(function(){
+    var ic = document.getElementById('incomeBarChart');
+    if(ic && ic._chartArgs) autoScaleChart(ic);
+    var ec = document.getElementById('expenseBarChart');
+    if(ec && ec.firstElementChild){
+      Array.from(ec.firstElementChild.children).forEach(function(el){
+        if(el._chartArgs) autoScaleChart(el);
+      });
+    }
+  }, 300);
+});
+
+// ── ④ 收入明细 + ⑤ 费用支出明细：CSS柱状图 ──
+async function renderIncomeExpenseCharts() {
+  var incomeWrap = document.getElementById('incomeBarChart');
+  var expenseWrap = document.getElementById('expenseBarChart');
+  if (!incomeWrap && !expenseWrap) return;
+
+  var selPeriod = document.getElementById('selPeriod');
+  var periodLabel = selPeriod && selPeriod.value ? selPeriod.value : '';
+  if (!periodLabel) {
+    if(incomeWrap) incomeWrap.innerHTML = '<div style="color:var(--text-dim);font-size:13px;padding:30px 0;text-align:center;">请选择月份</div>';
+    if(expenseWrap) expenseWrap.innerHTML = '<div style="color:var(--text-dim);font-size:13px;padding:30px 0;text-align:center;">请选择月份</div>';
+    return;
+  }
+  var selCat = document.getElementById('selCategory');
+  var catVal = selCat && selCat.value && selCat.value !== '全部品类' && selCat.value !== '全部' ? selCat.value : '';
+  // 全部品类: catVal=''，后面 getVal 汇总所有类目
+
+  var pm = periodLabel.match(/(\d+)年(\d+)月/);
+  if (!pm) { return; }
+  var year = parseInt(pm[1]), month = parseInt(pm[2]);
+
+  // N-2
+  var mN2 = month - 2, yN2 = year;
+  if (mN2 <= 0) { mN2 += 12; yN2 -= 1; }
+  var periodN2 = yN2 + '年' + mN2 + '月';
+  // N-1
+  var mN1 = month - 1, yN1 = year;
+  if (mN1 <= 0) { mN1 += 12; yN1 -= 1; }
+  var periodN1 = yN1 + '年' + mN1 + '月';
+  // N+1
+  var mP1 = month + 1, yP1 = year;
+  if (mP1 > 12) { mP1 -= 12; yP1 += 1; }
+  var periodP1 = yP1 + '年' + mP1 + '月';
+
+  // Loading state
+  if(incomeWrap) incomeWrap.innerHTML = '<div style="color:var(--text-dim);font-size:13px;padding:30px 0;text-align:center;">加载中…</div>';
+  if(expenseWrap) expenseWrap.innerHTML = '<div style="color:var(--text-dim);font-size:13px;padding:30px 0;text-align:center;">加载中…</div>';
+
+  // Fetch shiji: N-2, N-1, N
+  var shijiN2 = [], shijiN1 = [], shijiN = [];
+  try { var r=await fetch('/api/category-data/shiji?period='+encodeURIComponent(periodN2)); if(r.ok){var d=await r.json();if(d.categories)shijiN2=d.categories;} }catch(e){}
+  try { var r=await fetch('/api/category-data/shiji?period='+encodeURIComponent(periodN1)); if(r.ok){var d=await r.json();if(d.categories)shijiN1=d.categories;} }catch(e){}
+  try { var r=await fetch('/api/category-data/shiji?period='+encodeURIComponent(periodLabel)); if(r.ok){var d=await r.json();if(d.categories)shijiN=d.categories;} }catch(e){}
+
+  // Fetch guihua: N-1, N, N+1
+  var guiN1 = [], guiN = [], guiP1 = [];
+  try { var r=await fetch('/api/category-data/guihua?period='+encodeURIComponent(periodN1)); if(r.ok){var d=await r.json();if(d.categories)guiN1=d.categories;} }catch(e){}
+  try { var r=await fetch('/api/category-data/guihua?period='+encodeURIComponent(periodLabel)); if(r.ok){var d=await r.json();if(d.categories)guiN=d.categories;} }catch(e){}
+  try { var r=await fetch('/api/category-data/guihua?period='+encodeURIComponent(periodP1)); if(r.ok){var d=await r.json();if(d.categories)guiP1=d.categories;} }catch(e){}
+
+  // Helper: find category in array (fuzzy match like trend section)
+  function findCatIE(arr,name){
+    for(var i=0;i<arr.length;i++){
+      if(arr[i].name.replace(/[\/\\ ]/g,"")===name.replace(/[\/\\ ]/g,"")) return arr[i];
+    }
+    return null;
+  }
+
+  // Handle parent category aggregation
+  var cfgIE = getFixedConfig();
+  var childMapIE = {};
+  (cfgIE&&cfgIE.categories||[]).forEach(function(c){if(c.parent){(childMapIE[c.parent]=childMapIE[c.parent]||[]).push(c.name);}});
+  var childrenIE = catVal?childMapIE[catVal]:null;
+
+  function getVal(arr,key,name){
+    if(!name&&arr&&arr.length){
+      // 全部品类: 汇总所有有效类目
+      var s=0;
+      for(var ci=0;ci<arr.length;ci++){var c=arr[ci];if(c&&c.name&&c.name.indexOf('旗舰店')<0&&c.name!=='店铺')s+=c[key]||0;}
+      return s;
+    }
+    if(childrenIE){
+      var s=0;
+      for(var ci=0;ci<childrenIE.length;ci++){var c=findCatIE(arr,childrenIE[ci]);if(c)s+=(c[key]||0);}
+      return s;
+    }
+    var c=findCatIE(arr,name);
+    return c?(c[key]||0):0;
+  }
+
+  // Check if any data exists
+  var hasData = (shijiN2.length||shijiN1.length||shijiN.length||guiN1.length||guiN.length||guiP1.length);
+  if(!hasData){
+    if(incomeWrap) incomeWrap.innerHTML = '<div style="color:var(--text-dim);font-size:13px;padding:30px 0;text-align:center;">暂无数据</div>';
+    if(expenseWrap) expenseWrap.innerHTML = '<div style="color:var(--text-dim);font-size:13px;padding:30px 0;text-align:center;">暂无数据</div>';
+    return;
+  }
+
+  // ═══════════════════════════════════════
+  // Section ④: 收入明细
+  // 指标: 净发货金额, 促销返利, 滞销品特价, 项目特价申请
+  // 5期: N-1规, N-1实, N规, N实, N+1规
+  // ═══════════════════════════════════════
+  var incLabels = [mN1+'月(规划)',mN1+'月(实绩)',month+'月(规划)',month+'月(实绩)',mP1+'月(规划)'];
+  var incColors = ['#f59e0b','#a78bfa','#f59e0b','#9b72f5','#f59e0b'];
+  var incOpas = [1.0,0.85,1.0,1.0,1.0];
+  var incPlan = [true,false,true,false,true];
+
+  var incMetrics = [
+    {label:'净发货金额', vals:[getVal(guiN1,'net_ship',catVal), getVal(shijiN1,'net_ship',catVal), getVal(guiN,'net_ship',catVal), getVal(shijiN,'net_ship',catVal), getVal(guiP1,'net_ship',catVal)]},
+    {label:'促销返利', vals:[getVal(guiN1,'rebate',catVal), getVal(shijiN1,'rebate',catVal), getVal(guiN,'rebate',catVal), getVal(shijiN,'rebate',catVal), getVal(guiP1,'rebate',catVal)]},
+    {label:'滞销品特价', vals:[getVal(guiN1,'special',catVal), getVal(shijiN1,'special',catVal), getVal(guiN,'special',catVal), getVal(shijiN,'special',catVal), getVal(guiP1,'special',catVal)]},
+    {label:'项目特价申请', vals:[getVal(guiN1,'project',catVal), getVal(shijiN1,'project',catVal), getVal(guiN,'project',catVal), getVal(shijiN,'project',catVal), getVal(guiP1,'project',catVal)]}
+  ];
+
+  var incMax = 0;
+  for(var mi=0;mi<incMetrics.length;mi++){for(var bi=0;bi<incLabels.length;bi++){if(incMetrics[mi].vals[bi]>incMax)incMax=incMetrics[mi].vals[bi];}}
+  incMax = Math.max(incMax,1);
+
+  if(incomeWrap){incomeWrap.style.overflow='hidden';incomeWrap.innerHTML=renderBarChart(incMetrics,incLabels,incColors,incOpas,incPlan,incMax,230,false,2,10,20);incomeWrap._chartArgs={metrics:incMetrics,labels:incLabels,colors:incColors,opacities:incOpas,isPlan:incPlan,maxVal:incMax,barHeight:230,isRate:false,barWidth:20,innerGap:2,groupGap:10};autoScaleChart(incomeWrap);}
+
+  // ═══════════════════════════════════════
+  // Section ⑤: 费用支出明细
+  // Group A (5期): 管理费(人员), 支付宝管理费×(−1), 推广费
+  // Group B (3期): 优品佣金, 自补扣除, 百亿/红包, 快递费, 安装费, 平台扣点, 税费, 货损费
+  // ═══════════════════════════════════════
+
+  // Group A: same 5-period pattern
+  var exp5Labels = incLabels;
+  var exp5Colors = incColors;
+  var exp5Opas = incOpas;
+  var exp5Plan = incPlan;
+
+  var exp5Metrics = [
+    {label:'管理费(人员)', vals:[
+      getVal(guiN1,'mgr_ppl',catVal), getVal(shijiN1,'mgr_ppl',catVal),
+      getVal(guiN,'mgr_ppl',catVal), getVal(shijiN,'mgr_ppl',catVal),
+      getVal(guiP1,'mgr_ppl',catVal)
+    ]},
+    {label:'支付宝管理费×(−1)', vals:[
+      -1*getVal(guiN1,'alip_mgmt',catVal), -1*getVal(shijiN1,'alip_mgmt',catVal),
+      -1*getVal(guiN,'alip_mgmt',catVal), -1*getVal(shijiN,'alip_mgmt',catVal),
+      -1*getVal(guiP1,'alip_mgmt',catVal)
+    ]},
+    {label:'推广费', vals:[
+      getVal(guiN1,'promo',catVal), getVal(shijiN1,'promo',catVal),
+      getVal(guiN,'promo',catVal), getVal(shijiN,'promo',catVal),
+      getVal(guiP1,'promo',catVal)
+    ]}
+  ];
+
+  var exp5Max = 0;
+  for(var mi=0;mi<exp5Metrics.length;mi++){for(var bi=0;bi<exp5Labels.length;bi++){if(exp5Metrics[mi].vals[bi]>exp5Max)exp5Max=exp5Metrics[mi].vals[bi];}}
+  exp5Max = Math.max(exp5Max,1);
+
+  // Group B: 3 periods (N-2实, N-1实, N实)
+  var exp3Labels = [mN2+'月(实绩)',mN1+'月(实绩)',month+'月(实绩)'];
+  var exp3Colors = ['#6b7280','#a78bfa','#9b72f5'];
+  var exp3Opas = [0.7,0.85,1.0];
+  var exp3Plan = [false,false,false];
+
+  var exp3Metrics = [
+    {label:'优品佣金', vals:[getVal(shijiN2,'youpin',catVal), getVal(shijiN1,'youpin',catVal), getVal(shijiN,'youpin',catVal)]},
+    {label:'自补扣除', vals:[getVal(shijiN2,'self_deduct',catVal), getVal(shijiN1,'self_deduct',catVal), getVal(shijiN,'self_deduct',catVal)]},
+    {label:'百亿/红包', vals:[getVal(shijiN2,'baiyi',catVal), getVal(shijiN1,'baiyi',catVal), getVal(shijiN,'baiyi',catVal)]},
+    {label:'快递费', vals:[getVal(shijiN2,'shipping_fee',catVal), getVal(shijiN1,'shipping_fee',catVal), getVal(shijiN,'shipping_fee',catVal)]},
+    {label:'安装费', vals:[getVal(shijiN2,'install',catVal), getVal(shijiN1,'install',catVal), getVal(shijiN,'install',catVal)]},
+    {label:'平台扣点', vals:[getVal(shijiN2,'platform_fee',catVal), getVal(shijiN1,'platform_fee',catVal), getVal(shijiN,'platform_fee',catVal)]},
+    {label:'税费', vals:[getVal(shijiN2,'tax_fee',catVal), getVal(shijiN1,'tax_fee',catVal), getVal(shijiN,'tax_fee',catVal)]},
+    {label:'货损', vals:[getVal(shijiN2,'damage_fee',catVal), getVal(shijiN1,'damage_fee',catVal), getVal(shijiN,'damage_fee',catVal)]}
+  ];
+
+  var exp3Max = 0;
+  for(var mi=0;mi<exp3Metrics.length;mi++){for(var bi=0;bi<exp3Labels.length;bi++){if(exp3Metrics[mi].vals[bi]>exp3Max)exp3Max=exp3Metrics[mi].vals[bi];}}
+  exp3Max = Math.max(exp3Max,1);
+
+  if(expenseWrap) {
+    expenseWrap.innerHTML =
+      '<div style="display:flex;gap:12px;">'
+      + '<div style="flex:2 1 0;min-width:0;overflow:hidden;">' + renderBarChart(exp5Metrics, exp5Labels, exp5Colors, exp5Opas, exp5Plan, exp5Max, 210, false, 2, 25, 20) + '</div>'
+      + '<div style="flex:4 1 0;min-width:0;overflow:hidden;">' + renderBarChart(exp3Metrics, exp3Labels, exp3Colors, exp3Opas, exp3Plan, exp3Max, 210, false, 2, 10, 20) + '</div>'
+      + '</div>';
+    var ef=expenseWrap.firstElementChild;
+    if(ef && ef.children[0]){ef.children[0]._chartArgs={metrics:exp5Metrics,labels:exp5Labels,colors:exp5Colors,opacities:exp5Opas,isPlan:exp5Plan,maxVal:exp5Max,barHeight:210,isRate:false,barWidth:20,innerGap:2,groupGap:25};autoScaleChart(ef.children[0]);}
+    if(ef && ef.children[1]){ef.children[1]._chartArgs={metrics:exp3Metrics,labels:exp3Labels,colors:exp3Colors,opacities:exp3Opas,isPlan:exp3Plan,maxVal:exp3Max,barHeight:210,isRate:false,barWidth:20,innerGap:2,groupGap:10};autoScaleChart(ef.children[1]);}
+  }
+
+  // Load saved income analysis
+  loadIncomeAnalysis();
+}
+
+// ── 收入分析保存/读取 ──
+function getIncomeAnalysisKey() {
+  var selPeriod=document.getElementById('selPeriod');
+  var selCat=document.getElementById('selCategory');
+  var period=selPeriod?selPeriod.value:'';
+  var cat=selCat?selCat.value:'全部';
+  return 'income_analysis_' + period + '_' + cat;
+}
+function saveIncomeAnalysis() {
+  var ta=document.getElementById('incomeAnalysis');
+  var status=document.getElementById('incomeAnalysisStatus');
+  if(!ta||!status)return;
+  var key=getIncomeAnalysisKey();
+  try { localStorage.setItem(key, ta.value); } catch(e) { /* quota */ }
+  status.textContent='✓ 已保存';
+  setTimeout(function(){status.textContent='';},2000);
+}
+function renderInventoryData() {
+  var invAmountEl = document.getElementById('kpi-inv-amount');
+  var invQtyEl = document.getElementById('kpi-inv-qty');
+  var invTurnoverEl = document.getElementById('kpi-inv-turnover');
+  var invSlowYearEl = document.getElementById('kpi-inv-slow-year');
+  var invSlowHalfEl = document.getElementById('kpi-inv-slow-half');
+  var invSlowHalfRateEl = document.getElementById('kpi-inv-slow-half-rate');
+  var invReserveEl = document.getElementById('kpi-inv-reserve');
+  var invDefectEl = document.getElementById('kpi-inv-defect');
+  var top5Body = document.getElementById('invTop5Body');
+  if(!invAmountEl) return;
+  
+  // Get current period
+  var selPeriod = document.getElementById('selPeriod');
+  var period = selPeriod && selPeriod.value ? selPeriod.value : '';
+  if(!period) { period = '2026年4月'; } // fallback
+  
+  // Fetch from server API
+  var selCat = document.getElementById('selCategory');
+  var catVal = selCat && selCat.value && selCat.value!=='全部' ? selCat.value : '';
+  var apiUrl = '/api/inventory/kucun?period='+encodeURIComponent(period);
+  if(catVal) apiUrl += '&category='+encodeURIComponent(catVal);
+  fetch(apiUrl)
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(d.error || d.total_skus===0){
+        invAmountEl.textContent='--'; if(invQtyEl)invQtyEl.textContent='--'; if(invTurnoverEl)invTurnoverEl.textContent='--';
+        if(invSlowYearEl)invSlowYearEl.textContent='--'; if(invSlowHalfEl)invSlowHalfEl.textContent='--';
+        if(invSlowHalfRateEl)invSlowHalfRateEl.textContent='--'; if(invReserveEl)invReserveEl.textContent='--';if(invDefectEl)invDefectEl.textContent='--';
+        if(top5Body)top5Body.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--text-dim);padding:20px;">无数据</td></tr>';
+        return;
+      }
+      var s = d.summary;
+      // Row 1
+      if(invAmountEl) invAmountEl.textContent = Math.round(s.total_amount).toLocaleString();
+      if(invQtyEl) invQtyEl.textContent = s.total_qty.toLocaleString();
+      if(invTurnoverEl) invTurnoverEl.textContent = s.avg_turnover;
+      // Row 2
+      if(invSlowYearEl) invSlowYearEl.textContent = Math.round(s.slow_year_amount).toLocaleString();
+      if(invSlowHalfEl) invSlowHalfEl.textContent = Math.round(s.slow_half_amount).toLocaleString();
+      if(invSlowHalfRateEl) invSlowHalfRateEl.textContent = s.slow_half_rate.toFixed(1)+'%';
+      if(invReserveEl) invReserveEl.textContent = d.zxkc_provision != null ? Math.round(d.zxkc_provision).toLocaleString() : '--'; if(invDefectEl) invDefectEl.textContent = d.zxkc_defect != null ? Math.round(d.zxkc_defect).toLocaleString() : '--';
+      
+      // TOP5 table
+      if(top5Body && d.top5_slow && d.top5_slow.length>0){
+        var html='';
+        for(var i=0;i<d.top5_slow.length;i++){
+          var item=d.top5_slow[i];
+          html+='<tr>'+
+            '<td style="font-size:10px;">'+escHtml(item.month||item.item_code)+'</td>'+
+            '<td style="font-size:10px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="'+escHtml(item.name)+'">'+escHtml(item.name)+'</td>'+
+            '<td style="text-align:right;">'+item.qty.toLocaleString()+'</td>'+
+            '<td style="text-align:right;">'+Math.round(item.cost_amount).toLocaleString()+'</td>'+
+            '<td style="text-align:right;">'+Math.round(item.half_ship_amount).toLocaleString()+'</td>'+
+            '<td style="text-align:right;color:var(--text-dim);">--</td>'+
+            '<td style="text-align:right;color:var(--text-dim);">--</td>'+
+            '<td style="text-align:right;">'+item.turnover+'</td>'+
+            '</tr>';
+        }
+        top5Body.innerHTML=html;
+      } else if(top5Body){
+        top5Body.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--text-dim);padding:20px;">无滞销型号</td></tr>';
+      }
+    })
+    .catch(function(err){
+      console.warn('Inventory API error:', err);
+      if(invAmountEl)invAmountEl.textContent='--';
+    });
+}
+
+function loadIncomeAnalysis() {
+  var ta=document.getElementById('incomeAnalysis');
+  if(!ta)return;
+  try {
+    var saved=localStorage.getItem(getIncomeAnalysisKey());
+    ta.value=saved||'';
+  } catch(e) { ta.value=''; }
+}
+let chartTrendAmount = null;
+let chartTrendRate = null;
+function renderTrendCharts(months, netVals, grossVals, expenseVals, grossRateVals, expenseRateVals) {
+  var a=document.getElementById('chartTrendAmount');
+  if(!a)return;
+  if(chartTrendAmount)chartTrendAmount.destroy();
+  chartTrendAmount = new Chart(a, {
+    type:'line',
+    data:{ labels:months, datasets:[
+      {label:'净发货金额', data:netVals, borderColor:'#9b72f5', backgroundColor:'rgba(155,114,245,0.12)', fill:true, tension:0.3, pointRadius:4, pointHoverRadius:6},
+      {label:'毛利值', data:grossVals, borderColor:'#10b981', backgroundColor:'rgba(16,185,129,0.12)', fill:true, tension:0.3, pointRadius:4, pointHoverRadius:6},
+      {label:'综合总费用', data:expenseVals, borderColor:'#f472b6', backgroundColor:'rgba(244,114,182,0.12)', fill:true, tension:0.3, pointRadius:4, pointHoverRadius:6}
+    ]},
+    options:{ responsive:true, maintainAspectRatio:true, interaction:{mode:'index', intersect:false},
+      plugins:{legend:{position:'bottom', labels:{boxWidth:12, padding:12, font:{size:11}, color:'#5a5773'}}},
+      scales:{x:{grid:{color:'rgba(155,114,245,0.06)'}, ticks:{color:'#9090a8', font:{size:11}}},
+        y:{beginAtZero:true, grid:{color:'rgba(155,114,245,0.08)'}, ticks:{color:'#9090a8', font:{size:11}, callback:function(v){return Number(v).toLocaleString('zh-CN');}}}
+      }
+    }
+  });
+  var b=document.getElementById('chartTrendRate');
+  if(!b)return;
+  if(chartTrendRate)chartTrendRate.destroy();
+  chartTrendRate = new Chart(b, {
+    type:'line',
+    data:{ labels:months, datasets:[
+      {label:'毛利率', data:grossRateVals, borderColor:'#10b981', backgroundColor:'rgba(16,185,129,0.12)', fill:true, tension:0.3, pointRadius:4, pointHoverRadius:6},
+      {label:'总费用率', data:expenseRateVals, borderColor:'#f472b6', backgroundColor:'rgba(244,114,182,0.12)', fill:true, tension:0.3, pointRadius:4, pointHoverRadius:6}
+    ]},
+    options:{ responsive:true, maintainAspectRatio:true, interaction:{mode:'index', intersect:false},
+      plugins:{legend:{position:'bottom', labels:{boxWidth:12, padding:12, font:{size:11}, color:'#5a5773'}}},
+      scales:{x:{grid:{color:'rgba(155,114,245,0.06)'}, ticks:{color:'#9090a8', font:{size:11}}},
+        y:{beginAtZero:true, grid:{color:'rgba(155,114,245,0.08)'}, ticks:{color:'#9090a8', font:{size:11}, callback:function(v){return v.toFixed(1)+'%';}}}
+      }
+    }
+  });
+}
+
+function showLoading(m){m=m||'读取中…'; var e=document.getElementById('loadingOverlay'); if(e)e.classList.remove('hidden'); var t=document.getElementById('loadingText'); if(t)t.textContent=m; }
+function hideLoading(){ var e=document.getElementById('loadingOverlay'); if(e)e.classList.add('hidden'); }
+function showToast(m,e){ var t=document.getElementById('toast'); if(!t)return; t.textContent=m; t.className='toast'+(e?' err':'')+' show'; clearTimeout(t._timer); t._timer=setTimeout(function(){t.classList.remove('show');},3000); }
+
+function escAttr(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+const DEFAULT_CATEGORIES = [
+  {name:"马桶盖",person:"周涛",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"开关插座",person:"张雪娜",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"浴霸",person:"尹洁",platform_commission:"2",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"换气扇",person:"尹洁",platform_commission:"2",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"晾衣架",person:"李名扬",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"吸顶灯",person:"尹洁",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"毛巾架",person:"李名扬",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"台灯",person:"尹洁",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"净水器",person:"任建恒",platform_commission:"2",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"手电筒",person:"任建恒",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"一体机",person:"周涛",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"电子锁",person:"任建恒",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"风幕机",person:"尹洁",platform_commission:"2",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"化妆镜",person:"周涛",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"魔方插座",person:"张雪娜",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"轨道插座",person:"张雪娜",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"康养",person:"周涛",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"干手机",person:"尹洁",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"取暖器无叶风扇",person:"周涛",platform_commission:"2",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"平板灯",person:"尹洁",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"筒射灯及led灯带",person:"任建恒",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"集成吊顶",person:"尹洁",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"凉霸",person:"尹洁",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"橱柜灯及其它光源",person:"尹洁",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"电动窗帘",person:"尹洁",platform_commission:"5",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"台灯(pdd)",person:"尹洁",platform_commission:"0.6",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"魔方插座(pdd)",person:"张雪娜",platform_commission:"0.6",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"吸顶灯(pdd)",person:"尹洁",platform_commission:"0.6",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"手电筒(pdd)",person:"任建恒",platform_commission:"0.6",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"晾衣架(pdd)",person:"李名扬",platform_commission:"0.6",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"马桶盖(pdd)",person:"周涛",platform_commission:"0.6",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"筒射灯及led灯带(pdd)",person:"任建恒",platform_commission:"0.6",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"康养(pdd)",person:"周涛",platform_commission:"0.6",tax_rate:"2%",damage_rate:"0.8%"},
+  {name:"橱柜灯及其它光源(pdd)",person:"尹洁",platform_commission:"0.6",tax_rate:"2%",damage_rate:"0.8%"},
+];
+// Load category config from server API into localStorage cache
+var _configLoaded = false;
+async function loadConfigFromServer() {
+  if (_configLoaded) return;
+  try {
+    var resp = await fetch('/api/config/category');
+    if (resp.ok) {
+      var data = await resp.json();
+      if (data.categories && data.categories.length > 0) {
+        // Transform from DB format to app format
+        var serverCats = data.categories.map(function(r) { return {name: r.category, parent: r.parent||'', person: r.person||'', platform_commission: r.platform_commission||'', tax_rate: r.tax_rate||'', damage_rate: r.damage_rate||''}; });
+        // ── Merge with existing localStorage: keep non-empty local values ──
+        var lsRaw = localStorage.getItem('dash_fixed_config');
+        var localCats = [];
+        if (lsRaw) { try { var lsP = JSON.parse(lsRaw); if (lsP && lsP.categories) localCats = lsP.categories; } catch(e){} }
+        var localMap = {};
+        localCats.forEach(function(c){ if(c.name) localMap[c.name] = c; });
+        var mergedCats = serverCats.map(function(sc) {
+          var lc = localMap[sc.name];
+          if (lc) {
+            return {
+              name: sc.name,
+              parent: sc.parent || lc.parent || '',
+              person: sc.person || lc.person || '',
+              platform_commission: sc.platform_commission || lc.platform_commission || '',
+              tax_rate: sc.tax_rate || lc.tax_rate || '',
+              damage_rate: sc.damage_rate || lc.damage_rate || ''
+            };
+          }
+          return sc;
+        });
+        // Add any categories from localStorage missing from server
+        var serverMap = {};
+        serverCats.forEach(function(c){ if(c.name) serverMap[c.name] = true; });
+        localCats.forEach(function(lc) {
+          if (lc.name && !serverMap[lc.name]) {
+            mergedCats.push({name:lc.name, parent:lc.parent||'', person:lc.person||'', platform_commission:lc.platform_commission||'', tax_rate:lc.tax_rate||'', damage_rate:lc.damage_rate||''});
+          }
+        });
+        // Save merged to localStorage
+        localStorage.setItem('dash_fixed_config', JSON.stringify({categories: mergedCats}));
+        _configLoaded = true;
+        // If merged differs from server data, push back to fix the server
+        var needsPush = false;
+        if (mergedCats.length !== serverCats.length) { needsPush = true; }
+        else {
+          for (var i = 0; i < mergedCats.length; i++) {
+            var m = mergedCats[i], s = serverCats[i];
+            if (m.parent !== s.parent || m.person !== s.person || m.tax_rate !== s.tax_rate || m.damage_rate !== s.damage_rate || m.platform_commission !== s.platform_commission) {
+              needsPush = true; break;
+            }
+          }
+        }
+        if (needsPush) {
+          try {
+            await fetch('/api/config/category', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({categories: mergedCats})});
+            console.log('loadConfigFromServer: pushed merged config to server');
+          } catch(e) { console.error('loadConfigFromServer push merged:', e); }
+        }
+        return;
+      }
+    }
+  } catch(e) { console.error('loadConfigFromServer:', e); }
+  // Fallback: if localStorage has data, use it (keep as-is)
+  var ls = localStorage.getItem('dash_fixed_config');
+  if (ls) { _configLoaded = true; return; }
+  // No server data, no localStorage — push defaults to server
+  var defaults = getFixedConfig();
+  if (defaults && defaults.categories) {
+    try {
+      await fetch('/api/config/category', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({categories: defaults.categories})});
+    } catch(e2) {}
+    localStorage.setItem('dash_fixed_config', JSON.stringify(defaults));
+  }
+  _configLoaded = true;
+}
+
+function getFixedConfig(){
+  try{
+    var r=localStorage.getItem('dash_fixed_config');
+    if(r){
+      var p=JSON.parse(r);
+      if(p&&p.categories){
+        // Migrate from old format (pointRate -> platform_commission)
+        p.categories.forEach(function(c){
+          if(c.pointRate && !c.platform_commission){c.platform_commission=c.pointRate;}
+          delete c.pointRate;
+          if(!c.parent)c.parent='';
+        });
+        // Ensure all default categories exist (add missing ones)
+        var existingNames={};
+        p.categories.forEach(function(c){if(c.name)existingNames[c.name]=true;});
+        DEFAULT_CATEGORIES.forEach(function(dc){
+          if(!existingNames[dc.name]){
+            p.categories.push({name:dc.name,parent:'',person:'',platform_commission:dc.platform_commission,tax_rate:'',damage_rate:''});
+          }
+        });
+        return p;
+      }
+    }
+  }catch(e){}
+  return {categories:DEFAULT_CATEGORIES.map(function(c){var o={};for(var k in c)o[k]=c[k];return o;})};
+}
+
+function populateFilters(){
+  var cfg=getFixedConfig();
+  var selCat=document.getElementById('selCategory');
+  var selPer=document.getElementById('selPerson');
+  if(!selCat||!selPer)return;
+  var curCat=selCat.value, curPer=selPer.value;
+  selCat.innerHTML='<option value="全部">全部品类</option>';
+  var persons={};
+  var cats=cfg&&cfg.categories?cfg.categories:[];
+  // Build children lookup
+  var childMap={};
+  cats.forEach(function(c){if(c.parent){(childMap[c.parent]=childMap[c.parent]||[]).push(c.name);}});
+  cats.forEach(function(c){if(c.name&&c.person)persons[c.person]=true;});
+  // Sort by person order: 周涛 > 尹洁 > 张雪娜 > 任建恒 > 李名扬 > others
+  var personOrder = {周涛:1, 尹洁:2, 张雪娜:3, 任建恒:4, 李名扬:5};
+  // Exclude PDD children from dropdown (they're under 拼多多松下家装建材旗舰店)
+  var pddParent = '拼多多松下家装建材旗舰店';
+  var filtered = cats.filter(function(c){return c.name && c.parent !== pddParent;});
+  var sorted = filtered.filter(function(c){return c.name;});
+  sorted.sort(function(a,b){
+    var pa = personOrder[a.person] || 99;
+    var pb = personOrder[b.person] || 99;
+    if (pa !== pb) return pa - pb;
+    var aIsChild = a.parent ? 1 : 0;
+    var bIsChild = b.parent ? 1 : 0;
+    if (aIsChild !== bIsChild) return aIsChild - bIsChild;
+    return a.name.localeCompare(b.name, 'zh');
+  });
+  for(var i=0;i<sorted.length;i++){
+    var c=sorted[i];
+    if(!c.name)continue;
+    var label=c.name;
+    // Mark parent categories
+    if(childMap[c.name]&&childMap[c.name].length>0)label+=' [分组]';
+    selCat.innerHTML+='<option value="'+escAttr(c.name)+'">'+escHtml(label)+'</option>';
+  }
+  selPer.innerHTML='<option value="">全部负责人</option>';
+  for(var p in persons)selPer.innerHTML+='<option value="'+escAttr(p)+'">'+escHtml(p)+'</option>';
+  if(curCat)selCat.value=curCat;
+  if(curPer)selPer.value=curPer;
+  var anaCat=document.getElementById('analysisCat');
+  if(anaCat){
+    anaCat.innerHTML='<option value="全部">全部品类（汇总）</option>';
+    for(var i=0;i<sorted.length;i++){
+      var c=sorted[i];
+      if(!c.name)continue;
+      var label=c.name;
+      if(childMap[c.name]&&childMap[c.name].length>0)label+=' [分组]';
+      anaCat.innerHTML+='<option value="'+escAttr(c.name)+'">'+escHtml(label)+'</option>';
+    }
+  }
+}
+
+// ════════════════════════════════════════════
+// Config Table
+// ════════════════════════════════════════════
+function loadConfigTable(){
+  var cfg=getFixedConfig();
+  var tb=document.getElementById('configTableBody');
+  if(!tb)return;
+  var cats=cfg&&cfg.categories?cfg.categories:DEFAULT_CATEGORIES;
+  // Build children lookup
+  var childMap={};
+  cats.forEach(function(c){if(c.parent){(childMap[c.parent]=childMap[c.parent]||[]).push(c.name);}});
+  tb.innerHTML=cats.map(function(c,i){
+    var comm=c.platform_commission||c.pointRate||'';
+    var isParent=childMap[c.name]&&childMap[c.name].length>0;
+    var parentLabel=c.parent?escHtml(c.parent):'';
+    var childrenLabel=isParent?'<span style="font-size:10px;color:var(--accent);">含'+childMap[c.name].length+'个子类</span>':'';
+    var delBtn=isParent||c.parent?'<button class="btn btn-ghost btn-xs" onclick="removeCategory('+i+')" title="移除分组/解除归属" style="font-size:10px;padding:2px 6px;">✕</button>':'';
+    return '<tr>'+
+      '<td><input class="config-input cat-name" type="text" value="'+escAttr(c.name)+'" data-idx="'+i+'" data-field="name" onchange="onConfigChange(this)" readonly style="background:var(--bg-surface);cursor:default;">'+childrenLabel+'</td>'+
+      '<td style="font-size:12px;color:var(--text-dim);">'+parentLabel+'</td>'+
+      (isParent?
+        '<td style="font-size:12px;color:var(--text-dim);">继承: '+escHtml(c.person||'')+'<input type="hidden" data-idx="'+i+'" data-field="person" value="'+escAttr(c.person||'')+'"></td>'
+      :
+        '<td><input class="config-input" type="text" value="'+escAttr(c.person||'')+'" data-idx="'+i+'" data-field="person" placeholder="填入负责人" onchange="onConfigChange(this)"></td>'
+      )+
+      (isParent?
+        '<td style="font-size:11px;color:var(--text-dim);text-align:center;" colspan="3">由二级类目自动计算</td>'+
+        '<input type="hidden" data-idx="'+i+'" data-field="platform_commission" value="">'+
+        '<input type="hidden" data-idx="'+i+'" data-field="tax_rate" value="">'+
+        '<input type="hidden" data-idx="'+i+'" data-field="damage_rate" value="">'
+      :
+        '<td><select class="commission-select" data-idx="'+i+'" data-field="platform_commission" onchange="onConfigChange(this)">'+
+          '<option value="">--</option>'+
+          '<option value="0.6"'+(comm==='0.6'?' selected':'')+'>0.6%</option>'+
+          '<option value="2"'+(comm==='2'?' selected':'')+'>2%</option>'+
+          '<option value="5"'+(comm==='5'?' selected':'')+'>5%</option>'+
+        '</select></td>'+
+        '<td><input class="config-input" type="text" value="'+escAttr(c.tax_rate||'')+'" data-idx="'+i+'" data-field="tax_rate" placeholder="如 13" onchange="onConfigChange(this)"></td>'+
+        '<td><input class="config-input" type="text" value="'+escAttr(c.damage_rate||'')+'" data-idx="'+i+'" data-field="damage_rate" placeholder="如 1.5" onchange="onConfigChange(this)"></td>'
+      )+
+      '<td style="text-align:center;">'+delBtn+'</td>'+
+    '</tr>';
+  }).join('');
+}
+
+var _configDirty=false;
+
+function onConfigChange(el){
+  _configDirty=true;
+  var s=document.getElementById('configSaveStatus');
+  if(s)s.style.display='none';
+}
+
+async function saveConfigTable(){
+  var cfg=getFixedConfig();
+  var rows=document.querySelectorAll('#configTableBody tr');
+  var cats=[];
+  rows.forEach(function(row){
+    var inputs=row.querySelectorAll('[data-field]');
+    var cat={};
+    inputs.forEach(function(inp){
+      var field=inp.getAttribute('data-field');
+      if(field==='platform_commission'){
+        cat[field]=inp.value;
+      } else {
+        cat[field]=inp.value.trim();
+      }
+    });
+    // Preserve parent from the current config in memory
+    var curCfg=getFixedConfig();
+    if(curCfg&&curCfg.categories){
+      for(var ci=0;ci<curCfg.categories.length;ci++){
+        if(curCfg.categories[ci].name===cat.name){
+          cat.parent=curCfg.categories[ci].parent||'';
+          break;
+        }
+      }
+    }
+    if(cat.name)cats.push(cat);
+  });
+  cfg.categories=cats;
+  // Save to server
+  try{
+    var resp=await fetch('/api/config/category',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({categories:cats})});
+    if(!resp.ok)throw new Error('服务器保存失败');
+  }catch(e){console.error('save to server error:',e);}
+  // Save to localStorage cache
+  try{
+    localStorage.setItem('dash_fixed_config',JSON.stringify(cfg));
+    var s=document.getElementById('configSaveStatus');
+    if(s){s.style.display='inline';setTimeout(function(){s.style.display='none';},2000);}
+    // Re-populate filters with new config
+    populateFilters();
+    // Update all category dropdowns on report page if visible
+    if(typeof loadPeriods==='function')loadPeriods();
+    showToast('✓ 配置已保存（服务器+本地）');
+  }catch(err){
+    showToast('保存失败：'+err.message,'err');
+  }
+}
+
+
+// Triggered when month dropdown changes
+function onPeriodChange(val){
+  if(typeof loadDashboard==='function'){loadDashboard();}
+  if(typeof renderAll==='function'){renderAll();}
+}
+
+
+// ── 一级品类分组弹窗 ──
+function showGroupModal(){
+  var overlay=document.getElementById('groupModalOverlay');
+  if(!overlay)return;
+  var cfg=getFixedConfig();
+  var cats=cfg&&cfg.categories?cfg.categories:[];
+  var hidden={}, childMap={};
+  cats.forEach(function(c){if(c.parent){hidden[c.name]=true;(childMap[c.parent]=childMap[c.parent]||[]).push(c.name);}});
+  var container=document.getElementById('groupChildrenCheckboxes');
+  if(!container)return;
+  var html='';
+  var available=cats.filter(function(c){return c.name&&!c.parent&&!hidden[c.name];});
+  if(available.length===0){
+    html='<div style="color:var(--text-dim);font-size:12px;">没有可选品类（所有品类已有归属）</div>';
+  }else{
+    available.forEach(function(c){
+      html+='<label style="display:flex;align-items:center;gap:6px;padding:4px 0;font-size:13px;cursor:pointer;">'+
+        '<input type="checkbox" class="group-child-cb" value="'+escAttr(c.name)+'" onchange="autoDetectGroupPerson()">'+escHtml(c.name)+
+        (c.person?' <span style="font-size:11px;color:var(--text-dim);">('+escHtml(c.person)+')</span>':'')+
+        '</label>';
+    });
+  }
+  container.innerHTML=html;
+  document.getElementById('groupNameInput').value='';
+  document.getElementById('groupPersonInput').value='';
+  document.getElementById('groupPersonStatus').textContent='';
+  overlay.style.display='block';
+}
+function autoDetectGroupPerson(){
+  var checkboxes=document.querySelectorAll('#groupChildrenCheckboxes .group-child-cb:checked');
+  var cfg=getFixedConfig();
+  var cats=cfg&&cfg.categories?cfg.categories:[];
+  var persons={};
+  checkboxes.forEach(function(cb){
+    for(var i=0;i<cats.length;i++){
+      if(cats[i].name===cb.value&&cats[i].person){persons[cats[i].person]=true;}
+    }
+  });
+  var pList=Object.keys(persons);
+  var inp=document.getElementById('groupPersonInput');
+  var status=document.getElementById('groupPersonStatus');
+  if(pList.length===0){
+    inp.value='';
+    status.textContent='';
+    return;
+  }
+  if(pList.length===1){
+    inp.value=pList[0];
+    status.textContent='✓ 自动继承';
+    status.style.color='var(--green)';
+  }else{
+    inp.value='';
+    status.textContent='⚠ 所选二级品类负责人不一致（'+pList.join(', ')+'），请调整选择';
+    status.style.color='var(--red)';
+  }
+}
+function closeGroupModal(e){
+  if(e&&e.target!==document.getElementById('groupModalOverlay'))return;
+  document.getElementById('groupModalOverlay').style.display='none';
+}
+function confirmAddGroup(){
+  var name=document.getElementById('groupNameInput').value.trim();
+  if(!name){showToast('请输入一级品类名称','err');return;}
+  var checkboxes=document.querySelectorAll('#groupChildrenCheckboxes .group-child-cb:checked');
+  var children=[];
+  checkboxes.forEach(function(cb){children.push(cb.value);});
+  if(children.length===0){showToast('请至少选择一个二级品类','err');return;}
+  var cfg=getFixedConfig();
+  var cats=cfg&&cfg.categories?cfg.categories:[];
+  for(var i=0;i<cats.length;i++){if(cats[i].name===name){showToast('品类 "'+name+'" 已存在','err');return;}}
+  var person=document.getElementById('groupPersonInput').value.trim();
+  if(!person){showToast('所选二级品类负责人不一致，无法建立分组','err');return;}
+  cats.push({name:name,parent:'',person:person,platform_commission:'',tax_rate:'',damage_rate:''});
+  cats.forEach(function(c){
+    if(children.indexOf(c.name)>=0){c.parent=name;}
+  });
+  cfg.categories=cats;
+  localStorage.setItem('dash_fixed_config',JSON.stringify(cfg));
+  loadConfigTable();
+  populateFilters();
+  closeGroupModal();
+  showToast('✓ 分组 "'+name+'" 已添加（含'+children.length+'个子类）');
+  _configDirty=true;
+}function removeCategory(idx){
+  var cfg=getFixedConfig();
+  var cats=cfg&&cfg.categories?cfg.categories:[];
+  if(idx<0||idx>=cats.length)return;
+  var cat=cats[idx];
+  if(!confirm('确认移除 "'+cat.name+'"？'+(cat.parent?'（解除二级归属）':'（删除分组）')))return;
+  if(!cat.parent){
+    // Remove parent: also clear parent from children
+    cats.forEach(function(c){if(c.parent===cat.name)c.parent='';});
+  }
+  cats.splice(idx,1);
+  cfg.categories=cats;
+  localStorage.setItem('dash_fixed_config',JSON.stringify(cfg));
+  loadConfigTable();
+  populateFilters();
+  showToast('已移除 "'+cat.name+'"');
+  _configDirty=true;
+}
+
+function onCategoryChange(){
+  // Auto-set person when a category is selected
+  var selCat=document.getElementById('selCategory');
+  var selPer=document.getElementById('selPerson');
+  if(selCat&&selPer){
+    var catVal=selCat.value;
+    if(catVal&&catVal!=='全部'){
+      var cfg=getFixedConfig();
+      if(cfg&&cfg.categories){
+        var match=null;
+        for(var i=0;i<cfg.categories.length;i++){
+          if(cfg.categories[i].name.replace(/[\/\\ ]/g,'')===catVal.replace(/[\/\\ ]/g,'')){match=cfg.categories[i];break;}
+        }
+        if(match&&match.person){
+          // Find the person option and select it
+          for(var j=0;j<selPer.options.length;j++){
+            if(selPer.options[j].value===match.person){selPer.value=match.person;break;}
+          }
+        }
+      }
+    }else if(catVal==='全部'){
+      // When "全部品类" is selected, set person to empty (all)
+      selPer.value='';
+    }
+  }
+  // Also re-load section 1 cards (蓝图目标/实际利润) with new category
+  if(typeof loadDashboard==='function'){loadDashboard();}
+  if(typeof renderAll==='function'){renderAll();}
+}
+
+function handleFile(f){if(!f)return;handleFileSelect(f,'shiji');}
+function handleFileSelect(f,t){if(!f)return;handleFileDropRaw(f,t);}
+function handleFileDrop(e,t){e.preventDefault();e.currentTarget.classList.remove('dragover');var f=e.dataTransfer.files[0];if(f&&(f.name.endsWith('.xlsx')||f.name.endsWith('.xls')))handleFileDropRaw(f,t);else alert('请上传 .xlsx 或 .xls 文件');}
+async function handleFileDropRaw(file,type){
+  showLoading('正在读取：'+file.name);
+  try{
+    var buf=await file.arrayBuffer();
+    var wb=XLSX.read(buf,{bookType:'xlsx'});
+    var sheets={};
+    for(var n of wb.SheetNames)sheets[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:null});
+    doSave(type,{name:file.name,ts:new Date().toLocaleString('zh-CN'),sheets:sheets,fileName:file.name,buf:buf});
+  }catch(err){alert('读取失败：'+err.message);hideLoading();}
+}
+function closeOverwriteModal(){document.getElementById('overwriteModal').style.display='none';PENDING_FILE=null;}
+function confirmOverwrite(){var p=PENDING_FILE;if(!p)return;closeOverwriteModal();doSave(p.type,{name:p.name,ts:new Date().toLocaleString('zh-CN'),sheets:p.sheets,fileName:p.name});}
+async function doSave(type,data){
+  hideLoading();
+  var storeKey=STORE_KEYS[type];
+  // Save previous version before overwriting (for undo)
+  var oldRaw=null;
+  try{oldRaw=localStorage.getItem(storeKey);if(oldRaw){localStorage.setItem(storeKey+'_prev',oldRaw);}}catch(e){}
+  // Merge: keep ALL old sheets, only replace same-name rows with same time+category
+  var merged=null;
+  try{
+    merged=data;
+    if(oldRaw){
+      var oldData=JSON.parse(oldRaw);
+      if(oldData&&oldData.sheets&&data.sheets){
+        // Preserve all old sheets that don't have a matching new sheet
+        for(var osn in oldData.sheets){
+          if(!(osn in data.sheets)){data.sheets[osn]=oldData.sheets[osn];}
+        }
+        // For sheets that exist in both old and new, merge rows by key (col0+col1)
+        // Normalize value for merge key: trim + collapse spaces
+        function mkKey(r){
+          if(!r)return'';
+          var a=String(r[0]||'').replace(/^\s+|\s+$/g,'').replace(/\s+/g,' ');
+          var b=String(r[1]||'').replace(/^\s+|\s+$/g,'').replace(/\s+/g,' ');
+          if(!a&&!b)return'';
+          return a+'|'+b;
+        }
+        for(var sn in data.sheets){
+          var newRows=data.sheets[sn];
+          var oldRows=oldData.sheets[sn];
+          if(!oldRows||!Array.isArray(oldRows)||oldRows.length<2){continue;}
+          if(!newRows||!Array.isArray(newRows)||newRows.length<2){continue;}
+          var newLookup={};
+          for(var ni=1;ni<newRows.length;ni++){
+            var nr=newRows[ni];
+            if(!nr||(!nr[0]&&!nr[1]))continue;
+            var key=mkKey(nr);
+            newLookup[key]=nr;
+          }
+          window._skipCount=0;window._mergedCount=0;
+          // Header from new + new rows + non-conflicting old rows
+          var mergedRows=[newRows[0]];
+          for(var ni=1;ni<newRows.length;ni++){mergedRows.push(newRows[ni]);}
+          var mergedCount=0,skipCount=0;
+          for(var oi=1;oi<oldRows.length;oi++){
+            var or_=oldRows[oi];
+            if(!or_||(!or_[0]&&!or_[1])){mergedRows.push(or_);mergedCount++;continue;}
+            var key=mkKey(or_);
+            if(!newLookup[key]){mergedRows.push(or_);mergedCount++;}
+            else{skipCount++;}
+          }
+          data.sheets[sn]=mergedRows;
+        }
+        merged=data;
+        window._skipCount=skipCount;window._mergedCount=mergedCount;
+        if(skipCount>0||mergedCount>0){
+          var msg='';
+          if(skipCount>0)msg+=skipCount+' 行重复已跳过';
+          if(mergedCount>0)msg+=(msg?'，':'')+mergedCount+' 行旧数据保留';
+          showToast('🔄 合并完成：'+msg+'（去重键：月份+货品编号）');
+        }
+      }
+    }
+  }catch(e){
+    merged=data;
+    console.warn('Merge error:',e);
+    window._skipCount=0;window._mergedCount=0;
+    showToast('合并异常，已回退到覆盖模式');console.warn('Merge error:',e);
+  }
+  // Try saving merged data; if quota exceeded, fall back to overwrite
+  var saved=false;
+  try{
+    localStorage.setItem(storeKey,JSON.stringify(merged));
+    saved=true;
+  }catch(err){
+    // Quota exceeded - try overwrite (delete old, save new)
+    console.warn('Merge exceeded quota, falling back to overwrite:',err.message);
+    try{
+      localStorage.removeItem(storeKey);
+      localStorage.setItem(storeKey,JSON.stringify(data));
+      merged=data;
+      saved=true;
+      showToast('⚠️ 存储空间不足，已覆盖旧数据（仅保留本次上传）');
+    }catch(err2){
+      // Auto-cleanup: remove old backups and upload history, then retry
+      console.warn('Storage full, auto-cleaning old data...');
+      try{
+        // Remove all _prev backups (undo history)
+        for(var _k in localStorage){
+          if(_k.endsWith('_prev')){try{localStorage.removeItem(_k);}catch(e){}}
+        }
+        // Remove upload records history
+        try{localStorage.removeItem('dash_upload_records');}catch(e){}
+        // Remove all upload log records
+        try{localStorage.removeItem('dash_upload_logs');}catch(e){}
+        // Clear any other _prev backups
+        var _keys=Object.keys(localStorage);
+        for(var _i=0;_i<_keys.length;_i++){
+          if(_keys[_i].indexOf('_prev')>=0||_keys[_i].indexOf('_bak')>=0||_keys[_i].indexOf('_backup')>=0){
+            try{localStorage.removeItem(_keys[_i]);}catch(e){}
+          }
+        }
+      }catch(ec){console.warn('Cleanup error:',ec);}
+      // Retry: overwrite with new data only
+      try{
+        localStorage.removeItem(storeKey);
+        localStorage.setItem(storeKey,JSON.stringify(data));
+        merged=data;
+        saved=true;
+        showToast('⚠️ 已清理旧备份，仅保留本次上传数据');
+      }catch(err3){
+        // Still full - try trimming the data: keep only first sheet, remove rest
+        try{
+          var trimmed={name:data.name,ts:data.ts,fileName:data.fileName,sheets:{}};
+          var sn=Object.keys(data.sheets||{});
+          if(sn.length>0){trimmed.sheets[sn[0]]=data.sheets[sn[0]];}
+          localStorage.removeItem(storeKey);
+          localStorage.setItem(storeKey,JSON.stringify(trimmed));
+          merged=trimmed;
+          saved=true;
+          showToast('⚠️ 空间不足，仅保留第一个工作表');
+        }catch(err4){
+          // Last resort: remove ALL other store types' data to free space, keep current + config
+          try{
+            var keepKeys={};
+            keepKeys[storeKey]=true;
+            keepKeys['dash_fixed_config']=true;
+            for(var __k in localStorage){
+              if(!keepKeys[__k] && (__k.indexOf('dash_')===0||__k.indexOf('_prev')>=0||__k.indexOf('_bak')>=0||__k.indexOf('_backup')>=0)){
+                try{localStorage.removeItem(__k);}catch(e){}
+              }
+            }
+          }catch(ec){console.warn('Aggressive cleanup error:',ec);}
+          // Final retry: save just the first sheet of new data
+          try{
+            localStorage.removeItem(storeKey);
+            var mini={name:data.name,ts:data.ts,fileName:data.fileName,sheets:{}};
+            var sn=Object.keys(data.sheets||{});
+            if(sn.length>0){mini.sheets[sn[0]]=[(data.sheets[sn[0]]||[])[0]];}
+            localStorage.setItem(storeKey,JSON.stringify(mini));
+            merged=mini;
+            saved=true;
+            showToast('⚠️ 空间严重不足，已清除其他类型旧数据，仅保留表头');
+          }catch(err5){
+            alert('浏览器存储空间已满，请手动清除浏览器数据后重试 (设置→隐私与安全→清除浏览数据)');
+            return;
+          }
+        }
+      }
+    }
+  }
+  // POST to server API for shiji and alip types
+  if((type==='shiji'||type==='alip'||type==='kucun'||type==='zxkc') && data.buf){
+    try{
+      var fd=new FormData();
+      fd.append('file',new File([data.buf],data.fileName||data.name||'data.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+      fd.append('fileType',type);
+      // Detect period from sheet data (月份 column) if not explicitly set
+      var periodVal=data.period||'';
+      if(!periodVal && data.sheets){
+        var sheetNames=Object.keys(data.sheets);
+        if(sheetNames.length>0){
+          var rows=data.sheets[sheetNames[0]];
+          var months={};
+          for(var ri=1;ri<rows.length;ri++){
+            var r=rows[ri];
+            if(r&&r[0]){
+              var ms=String(r[0]).replace(/^\s+|\s+$/g,'');
+              if(ms) months[ms]=true;
+            }
+          }
+          var monList=Object.keys(months).sort();
+          if(monList.length>=1){
+            periodVal='2026年'+monList[0];
+          }
+        }
+      }
+      if(periodVal) fd.append('period', periodVal);
+      await fetch('/api/upload',{method:'POST',body:fd});
+    }catch(e){console.warn('Server upload failed:',e.message);}
+  }
+  updateUploadUI(type,merged||data);
+  document.getElementById('fileNameTag').innerHTML='<strong>'+( (merged||data).name||'')+'</strong>';
+  if(saved)showToast('✓ '+(TYPE_NAMES[type]||type)+' 上传成功');
+}
+function updateUploadUI(type,data){
+  var b=document.getElementById('badge-'+type);if(b){b.className='badge badge-green';b.textContent='已上传';}
+  var i=document.getElementById('item-'+type);if(i)i.style.display='flex';
+  var fn=document.getElementById('fname-'+type);if(fn)fn.textContent=data.name||TYPE_NAMES[type];
+  var fm=document.getElementById('fm-'+type);if(fm)fm.textContent=data.ts||new Date().toLocaleString('zh-CN');
+  var fs_=document.getElementById('fstatus-'+type);if(fs_){fs_.textContent='✓';fs_.className='file-status ok';}
+  var st=document.getElementById('sum-ts-'+type);if(st)st.textContent=data.ts||new Date().toLocaleString('zh-CN');
+  var sf=document.getElementById('sum-fn-'+type);if(sf)sf.textContent=data.name||TYPE_NAMES[type];
+  // Capture upload stats
+  var stats={newRows:0,skipped:0,kept:0};
+  for(var sn in data.sheets){if(data.sheets[sn]&&data.sheets[sn].length>1)stats.newRows+=data.sheets[sn].length-1;}
+  if(typeof window._skipCount!=='undefined')stats.skipped=window._skipCount;
+  if(typeof window._mergedCount!=='undefined')stats.kept=window._mergedCount;
+  data._stats=stats;
+  updateSheetList();
+  addUploadRecord(type,data);
+}
+function deleteUpload(type){
+  var key=STORE_KEYS[type];
+  var prevKey=key+'_prev';
+  // Check if there's a previous version to restore
+  var prevData=null;
+  try{var p=localStorage.getItem(prevKey);if(p)prevData=JSON.parse(p);}catch(e){}
+  if(!prevData){
+    // No previous version, just ask and delete
+    if(!confirm('确认清空 '+(TYPE_NAMES[type]||type)+' 数据？'))return;
+    try{localStorage.removeItem(key);}catch(e){}
+  }else{
+    // Restore previous version
+    if(!confirm('撤销最近一次「'+(TYPE_NAMES[type]||type)+'」上传？'))return;
+    try{localStorage.setItem(key,JSON.stringify(prevData));localStorage.removeItem(prevKey);}catch(e){}
+    // Re-render with restored data
+    updateUploadUI(type,{name:prevData.name,ts:prevData.ts});
+    showToast('已恢复上一版本');
+    updateSheetList();
+    return;
+  }
+  var b=document.getElementById('badge-'+type);if(b){b.className='badge badge-gray';b.textContent='未上传';}
+  var i=document.getElementById('item-'+type);if(i)i.style.display='none';
+  var fn=document.getElementById('fname-'+type);if(fn)fn.textContent='--';
+  var fm=document.getElementById('fm-'+type);if(fm)fm.textContent='--';
+  var fs_=document.getElementById('fstatus-'+type);if(fs_){fs_.textContent='';fs_.className='file-status';}
+  var st=document.getElementById('sum-ts-'+type);if(st)st.textContent='--';
+  var sf=document.getElementById('sum-fn-'+type);if(sf)sf.textContent='';
+  showToast('已清空 '+(TYPE_NAMES[type]||type));
+  updateSheetList();
+}
+
+var UPLOAD_RECORDS_KEY = 'dash_upload_records';
+function getUploadRecords(){
+  try{var raw=localStorage.getItem(UPLOAD_RECORDS_KEY);return raw?JSON.parse(raw):[];}
+  catch(e){return [];}
+}
+function saveUploadRecords(records){
+  try{localStorage.setItem(UPLOAD_RECORDS_KEY,JSON.stringify(records));}catch(e){}
+}
+function addUploadRecord(type,data){
+  var records=getUploadRecords();
+  var ts=new Date().toLocaleString('zh-CN');
+  var s=data._stats||{newRows:0,skipped:0,kept:0};
+  records.unshift({
+    id:'ur_'+Date.now(),
+    fileName:data.name||TYPE_NAMES[type]||type,
+    formType:TYPE_NAMES[type]||type,
+    time:ts,
+    ip:'客户端',
+    newRows:s.newRows,
+    skipped:s.skipped,
+    kept:s.kept
+  });
+  if(records.length>50)records=records.slice(0,50);
+  saveUploadRecords(records);
+  renderUploadRecords();
+}
+function renderUploadRecords(){
+  var tb=document.getElementById('uploadRecordBody');
+  if(!tb)return;
+  var records=getUploadRecords();
+  if(records.length===0){
+    tb.innerHTML='<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-dim);font-size:12px;">暂无上传记录</td></tr>';
+    return;
+  }
+  // Show latest 10
+  var showCount=Math.min(records.length,10);
+  var h='';
+  for(var i=0;i<showCount;i++){
+    var r=records[i];
+    h+='<tr>';
+    h+='<td style="font-size:11px;">'+escHtml(r.fileName)+'</td>';
+    h+='<td>'+escHtml(r.formType)+'</td>';
+    h+='<td style="text-align:right;font-size:12px;">'+(r.newRows||'')+'</td>';
+    h+='<td style="text-align:right;font-size:12px;color:#e67e22;">'+(r.skipped?r.skipped:'')+'</td>';
+    h+='<td style="text-align:right;font-size:12px;color:#27ae60;">'+(r.kept?r.kept:'')+'</td>';
+    h+='<td style="font-size:11px;">'+escHtml(r.time)+'</td>';
+    h+='<td><button class="btn btn-danger btn-xs" onclick="deleteUploadRecord(\''+r.id+'\')">删除</button></td>';
+    h+='</tr>';
+  }
+  if(records.length>10){
+    h+='<tr><td colspan="7" style="text-align:center;padding:8px;color:var(--text-dim);font-size:11px;">共 '+records.length+' 条，仅显示最近 10 条</td></tr>';
+  }
+  tb.innerHTML=h;
+}
+function deleteUploadRecord(id){
+  var records=getUploadRecords();
+  var nr=[];
+  for(var i=0;i<records.length;i++){if(records[i].id!==id)nr.push(records[i]);}
+  saveUploadRecords(nr);
+  renderUploadRecords();
+  showToast('已删除记录');
+}
+function clearUploadRecords(){
+  if(!confirm('确认清空所有上传记录？'))return;
+  saveUploadRecords([]);
+  renderUploadRecords();
+  showToast('已清空');
+}
+
+function updateSheetList() {
+  renderInventoryData();
+  var el=document.getElementById('sheetList');
+  if(!el)return;
+  var allSheets=[];
+  var monthInfo=[];
+  var hasData=false;
+  // All months in the fiscal year
+  var allMonths=['4月','5月','6月','7月','8月','9月','10月','11月','12月','1月','2月','3月'];
+  for(var type of Object.keys(STORE_KEYS)){
+    try{
+      var raw=localStorage.getItem(STORE_KEYS[type]);
+      if(!raw)continue;
+      var data=JSON.parse(raw);
+      if(!data||!data.sheets)continue;
+      hasData=true;
+      var names=Object.keys(data.sheets);
+      if(names.length>0){
+        allSheets.push('<strong>'+escHtml(TYPE_NAMES[type]||type)+'</strong>：'+names.join('、'));
+        // Count rows
+        var tRows=0;
+        for(var si=0;si<names.length;si++){if(data.sheets[names[si]])tRows+=data.sheets[names[si]].length;}
+        allSheets[allSheets.length-1]+='（'+tRows+'行）';
+      }
+      // Detect months from sheets data - scan column 0 + header row for month patterns
+      var foundMonths=[];
+      var monthPatterns=['10月','11月','12月','1月','2月','3月','4月','5月','6月','7月','8月','9月'];
+      for(var sn in data.sheets){
+        var rows=data.sheets[sn];
+        if(!rows||rows.length<1)continue;
+        // Scan header row (row 0) for month patterns - important for blueprint/lantu
+        // Blueprint months may be text ("4月") or numbers (4, "4") or date serials
+        if(rows[0]&&Array.isArray(rows[0])){
+          for(var ci=0;ci<rows[0].length;ci++){
+            var hVal=String(rows[0][ci]||'').trim();
+            // Try text pattern match (e.g. "4月", "2026年4月")
+            var matched=false;
+            for(var mi=0;mi<monthPatterns.length;mi++){
+              if(hVal.indexOf(monthPatterns[mi])>=0){
+                if(foundMonths.indexOf(monthPatterns[mi])<0)foundMonths.push(monthPatterns[mi]);
+                matched=true;
+                break;
+              }
+            }
+            if(matched)continue;
+            // Try parsing as number (e.g. 4, "4", "04")
+            var numVal=parseInt(hVal);
+            if(numVal>=1&&numVal<=12&&!isNaN(numVal)){
+              var mLabel=numVal+'月';
+              if(foundMonths.indexOf(mLabel)<0)foundMonths.push(mLabel);
+            }
+          }
+        }
+        // Scan data rows (rows 1+) in column 0 for month patterns
+        for(var ri=1;ri<Math.min(rows.length,100);ri++){
+          var row=rows[ri];
+          if(!row||row[0]==null)continue;
+          var cellVal=String(row[0]).trim();
+          for(var mi=0;mi<monthPatterns.length;mi++){
+            if(cellVal.indexOf(monthPatterns[mi])>=0){
+              if(foundMonths.indexOf(monthPatterns[mi])<0)foundMonths.push(monthPatterns[mi]);
+              break;
+            }
+          }
+          var numVal=parseInt(cellVal);
+          if(numVal>=1&&numVal<=12&&!isNaN(numVal)){
+            var mLabel=numVal+'月';
+            if(foundMonths.indexOf(mLabel)<0)foundMonths.push(mLabel);
+          }
+        }
+      }
+      if(foundMonths.length>0){
+        // Sort months chronologically (1月-12月)
+        foundMonths.sort(function(a,b){
+          return parseInt(a)-parseInt(b);
+        });
+        // Show all 12 months in fiscal year order
+        var fiscalOrder=['4月','5月','6月','7月','8月','9月','10月','11月','12月','1月','2月','3月'];
+        var monthBlock=[];
+        for(var fi=0;fi<fiscalOrder.length;fi++){
+          var m=fiscalOrder[fi];
+          var has=(foundMonths.indexOf(m)>=0);
+          if(has)monthBlock.push('<span style="font-size:10px;padding:1px 4px;background:var(--green-bg);color:var(--green);border-radius:3px;">'+m+'</span>');
+          else monthBlock.push('<span style="font-size:10px;padding:1px 4px;background:var(--bg-surface);color:var(--text-dim);border-radius:3px;">'+m+'</span>');
+        }
+        monthInfo.push('<strong>'+escHtml(TYPE_NAMES[type]||type)+'</strong><br><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;justify-content:start;margin-top:4px;">'+monthBlock.join('')+'</div>');
+      }else{
+        monthInfo.push('<strong>'+escHtml(TYPE_NAMES[type]||type)+'</strong>：<span style="color:var(--text-dim);font-size:11px;">未能识别月份</span>');
+      }
+    }catch(e){}
+  }
+  if(!hasData){
+    el.innerHTML='<span style="color:var(--text-dim);font-size:13px;">等待上传…</span>';
+    // Per-form dr blocks populated below
+  }else{
+    el.innerHTML=allSheets.length>0?allSheets.join('<br>'):'<span style="color:var(--text-dim);font-size:13px;">无可用数据</span>';
+    // Populate per-form data range blocks
+    for(var t of Object.keys(STORE_KEYS)){
+      var drEl=document.getElementById('dr-'+t);
+      if(!drEl)continue;
+      var miHtml='';
+      for(var mi2=0;mi2<monthInfo.length;mi2++){
+        var mi2Line=monthInfo[mi2];
+        if(mi2Line.indexOf(escHtml(TYPE_NAMES[t]||t))>=0){
+          miHtml=mi2Line;
+          break;
+        }
+      }
+      var siHtml='';
+      for(var si2=0;si2<allSheets.length;si2++){
+        var si2Line=allSheets[si2];
+        if(si2Line.indexOf(escHtml(TYPE_NAMES[t]||t))>=0){
+          siHtml=si2Line.replace('<strong>'+escHtml(TYPE_NAMES[t]||t)+'</strong>：','');
+          break;
+        }
+      }
+      if(miHtml||siHtml){
+        var parts=[];
+        if(siHtml)parts.push('<div style="margin-bottom:4px;">📋 '+siHtml+'</div>');
+        if(miHtml){
+          var mStart=miHtml.indexOf('<br>');
+          var mDots=mStart>=0?miHtml.substring(mStart+4):'';
+          if(mDots)parts.push('<div style="display:flex;flex-wrap:wrap;gap:1px;">'+mDots+'</div>');
+        }
+        drEl.innerHTML=parts.join('');
+      }else{
+        drEl.innerHTML='<span style="color:var(--text-dim);">—</span>';
+      }
+    }
+  }
+  // Also load server-side periods for types that have no localStorage data
+  var svrPeriods = window.__SERVER_PERIODS__ || {};
+  for(var t of Object.keys(STORE_KEYS)){
+    var drEl=document.getElementById('dr-'+t);
+    if(!drEl)continue;
+    if(drEl.innerHTML.indexOf('—')>=0||drEl.innerHTML.indexOf('等待')>=0||drEl.innerHTML.indexOf('上传')>=0){
+      var periods=svrPeriods[t];
+      if(periods&&periods.length>0){
+        // 按年月数字排序（修复 10月排在4月前的字母序bug）
+        var sorted=periods.sort(function(a,b){
+          var ma=a.match(/(\d+)年(\d+)月/),mb=b.match(/(\d+)年(\d+)月/);
+          if(!ma||!mb)return a<b?-1:1;
+          return parseInt(ma[1])-parseInt(mb[1])||parseInt(ma[2])-parseInt(mb[2]);
+        });
+        var html='';
+        var fiscalOrder=['4月','5月','6月','7月','8月','9月','10月','11月','12月','1月','2月','3月'];
+        var monthBlock=[];
+        for(var fi=0;fi<fiscalOrder.length;fi++){
+          var m=fiscalOrder[fi];
+          var has=false;
+          for(var pi=0;pi<sorted.length;pi++){
+            if(sorted[pi].indexOf(m)>=0){has=true;break;}
+          }
+          if(has)monthBlock.push('<span style="font-size:10px;padding:1px 4px;background:var(--green-bg);color:var(--green);border-radius:3px;">'+m+'</span>');
+          else monthBlock.push('<span style="font-size:10px;padding:1px 4px;background:var(--bg-surface);color:var(--text-dim);border-radius:3px;">'+m+'</span>');
+        }
+        html+='<div style="display:flex;flex-wrap:wrap;gap:1px;">'+monthBlock.join('')+'</div>';
+        drEl.innerHTML=html;
+      }
+    }
+  }
+}
+
+function loadSavedUploads(){
+  for(var type of Object.keys(STORE_KEYS)){
+    try{
+      var raw=localStorage.getItem(STORE_KEYS[type]);
+      if(!raw)continue;
+      var data=JSON.parse(raw);
+      if(data)updateUploadUI(type,{name:data.name,ts:data.ts});
+    }catch(e){}
+  }
+  updateSheetList();
+  renderUploadRecords();
+}
+
+var lastKPIData=null;
+var lastBlueprintTarget=null;
+
+async function loadDashboard(){
+  var kpiData=null;
+  try{
+    var selPeriod=document.getElementById('selPeriod');
+    var periodLabel=selPeriod&&selPeriod.value?selPeriod.value:'';
+    var kpiUrl='/api/kpi/shiji'+(periodLabel?'?period='+encodeURIComponent(periodLabel):'');
+    var res=await fetch(kpiUrl);
+    if(res.ok){var d=await res.json();if(d&&d.kpi)kpiData=d.kpi;}
+  }catch(e){}
+  if(!kpiData){
+    try{var raw=localStorage.getItem(STORE_KEYS.shiji);if(raw){var s=JSON.parse(raw);if(s&&s.sheets)kpiData=s.sheets['数据汇报']||null;}}catch(e2){}
+  }
+  if(kpiData){
+    var blueprintTarget=null;
+    try{
+      var selPeriod=document.getElementById('selPeriod');
+      var periodLabel=selPeriod&&selPeriod.value?selPeriod.value:'';
+      var selCat=document.getElementById('selCategory');var catLabel=selCat.value&&selCat.value!=='全部'?encodeURIComponent(selCat.value):'';
+      if(periodLabel){
+        // Handle parent category: sum children's blueprint targets
+        var cfgBp=getFixedConfig();
+        var childMapBp={};
+        (cfgBp&&cfgBp.categories||[]).forEach(function(c){if(c.parent){(childMapBp[c.parent]=childMapBp[c.parent]||[]).push(c.name);}});
+        var catNameBp=catLabel?decodeURIComponent(catLabel):'';
+        var childrenBp=catNameBp&&childMapBp[catNameBp]&&childMapBp[catNameBp].length>0?childMapBp[catNameBp]:null;
+        if(childrenBp){
+          var bpSum=0;
+          for(var bi=0;bi<childrenBp.length;bi++){
+            try{
+              var bpUrl='/api/blueprint-target?period='+encodeURIComponent(periodLabel)+'&category='+encodeURIComponent(childrenBp[bi]);
+              var bpRes=await fetch(bpUrl);
+              if(bpRes.ok){var bpData=await bpRes.json();if(bpData.targets&&bpData.targets.length>0){var t=bpData.targets[0];if(t&&t.target!==0)bpSum+=t.target;}}
+            }catch(e){}
+          }
+          if(bpSum>0)blueprintTarget=bpSum;
+        }else{
+          var bpUrl='/api/blueprint-target?period='+encodeURIComponent(periodLabel)+(catLabel?'&category='+catLabel:'');
+          var bpRes=await fetch(bpUrl);
+          if(bpRes.ok){
+            var bpData=await bpRes.json();
+            if(bpData.targets&&bpData.targets.length>0){var t=bpData.targets[0];if(t&&t.target!==0)blueprintTarget=t.target;}
+          }
+        }
+      }
+    }catch(e){}
+    // If a specific category is selected, compute actual profit from category data
+    var selCat=document.getElementById('selCategory');
+    var catVal=selCat?selCat.value:'';
+    var selPer=document.getElementById('selPerson');
+    var perVal=selPer?selPer.value:'';
+    if(catVal&&catVal!=='全部' || perVal || (!catVal && !perVal)){
+      try{
+        var selPeriod=document.getElementById('selPeriod');
+        var periodLabel=selPeriod&&selPeriod.value?selPeriod.value:'';
+        if(periodLabel){
+          var catRes=await fetch('/api/category-data/shiji?period='+encodeURIComponent(periodLabel));
+          if(catRes.ok){var catData=await catRes.json();if(catData.categories&&catData.categories.length>0){
+            // Determine which categories to include
+            var cfgLocal=getFixedConfig();
+            var cfgCats=cfgLocal&&cfgLocal.categories?cfgLocal.categories:[];
+            // Build child map
+            var childMap={};
+            cfgCats.forEach(function(c){if(c.parent){(childMap[c.parent]=childMap[c.parent]||[]).push(c.name);}});
+            var filterCats=[];
+            if(catVal&&catVal!=='全部'&&catVal!=='全部品类'){
+              // If catVal is a parent, expand to children
+              if(childMap[catVal]&&childMap[catVal].length>0){
+                filterCats=childMap[catVal];
+              }else{
+                filterCats=[catVal];
+              }
+            } else if(perVal){
+              // Person selected: find all categories belonging to this person
+              var cfg=getFixedConfig();
+              if(cfg&&cfg.categories){
+                for(var ci=0;ci<cfg.categories.length;ci++){
+                  if(cfg.categories[ci].person===perVal)filterCats.push(cfg.categories[ci].name);
+                }
+              }
+            }
+            // 全部品类/无特定筛选：排除PDD，汇总所有非PDD品类
+            if (filterCats.length === 0) {
+              for (var ci=0; ci<catData.categories.length; ci++) {
+                if (catData.categories[ci].name.indexOf('(pdd)') === -1) {
+                  filterCats.push(catData.categories[ci].name);
+                }
+              }
+            }
+          } else {
+            // 全部品类+全部负责人：排除PDD品类
+            for(var ci=0; ci<catData.categories.length; ci++){
+              if(catData.categories[ci].name.indexOf('(pdd)') === -1){
+                filterCats.push(catData.categories[ci].name);
+              }
+            }
+          }
+          // Sum data for matching categories (using helpers from render-system.js)
+            var matchedApiCats = typeof _matchApiCategories === 'function' ? _matchApiCategories(catData.categories, filterCats) : null;
+            var ns=0,gp=0,sf=0,pf=0,mp=0,ms=0,pfo=0,pc=0,sd=0,pr=0,ss=0,inst=0,guobu=0,baiyi=0,ps=0,tax_fee=0,damage_fee=0;
+            var matched = matchedApiCats && matchedApiCats.length > 0;
+            if (matchedApiCats && matchedApiCats.length > 0) {
+              matchedApiCats.forEach(function(c){
+                ns+=c.net_ship||0; gp+=c.gross||0;
+                sf+=c.shipping_fee||0; pf+=c.platform_fee||0;
+                mp+=c.mgr_ppl||0; ms+=c.mgr_sale||0;
+                pfo+=c.promo||0; pc+=c.youpin||0; sd+=c.self_deduct||0;
+                pr+=c.rebate||0; ss+=c.special||0; inst+=c.install||0;
+                guobu+=c.guobu||0; baiyi+=c.baiyi||0; ps+=c.project||0;
+                tax_fee+=c.tax_fee||0; damage_fee+=c.damage_fee||0;
+              });
+              // Calculate tax_fee and damage_fee at category level
+              if (typeof getFixedConfig === 'function') {
+                var catCfg = getFixedConfig();
+                var catCfgList = catCfg && catCfg.categories ? catCfg.categories : [];
+                matchedApiCats.forEach(function(c){
+                  var cfg = catCfgList.find(function(cc){ return cc.name === c.name; });
+                  var base = (c.net_ship||0) - (c.self_deduct||0);
+                  var tRate = cfg ? parseFloat(String(cfg.tax_rate||'0').replace('%',''))/100 : 0.02;
+                  var dRate = cfg ? parseFloat(String(cfg.damage_rate||'0').replace('%',''))/100 : 0.008;
+                  if (!c.tax_fee) tax_fee += base * tRate;
+                  if (!c.damage_fee) damage_fee += base * dRate;
+                });
+              }
+            }
+            if(matched){
+              // Determine category list for alipay fee lookup
+              var alipayCatList = [];
+              if(catVal && catVal!=='全部品类' && catVal!=='全部'){
+                // Check if parent group: use child category names directly (API names match config)
+                if (typeof _expandParentCats === 'function' && filterCats.length > 0 && filterCats[0] !== catVal) {
+                  // Parent group - pass child names directly to alipay lookup
+                  alipayCatList = [];
+                  filterCats.forEach(function(fc){
+                    if (alipayCatList.indexOf(fc) < 0) alipayCatList.push(fc);
+                  });
+                } else {
+                  alipayCatList = [catVal];
+                }
+              } else if(perVal) {
+                alipayCatList = filterCats;
+              }
+              // Fetch alipay management fee
+              var alipayMgmtFee=-1;
+              try{
+                for(var ai=0;ai<alipayCatList.length;ai++){
+                  var alipayRes=await fetch('/api/alipay-summary?period='+encodeURIComponent(periodLabel)+'&category='+encodeURIComponent(alipayCatList[ai]));
+                  if(alipayRes.ok){var alipayData=await alipayRes.json();if(alipayData&&alipayData.hasData){if(alipayMgmtFee===-1)alipayMgmtFee=0;alipayMgmtFee+=alipayData.total;}}
+                }
+              }catch(e){}
+              if(alipayMgmtFee===-1)alipayMgmtFee=undefined;
+              var totalExp=sf+pf+mp+ms+pfo+pc+sd;
+              kpiData = {
+                v_AB: ns, v_AR: gp,
+                v_EL: sf, v_ED: pfo,
+                v_AZ: ns>0?gp/ns:0,
+                v_BH: totalExp,
+                v_AF: inst,
+                v_DF: 0, v_CX: 0, v_J: 0,
+                trend: [0,0,0,0],
+                promo_rebate: pr,
+                slow_special: ss,
+                project_special: ps,
+                platform_fee: pf,
+                mgmt_ppl: mp,
+                mgmt_sale: ms,
+                tax_fee: tax_fee,
+                damage_fee: damage_fee,
+                alipay_mgmt_fee: alipayMgmtFee,
+                baiyi: baiyi,
+                premium_commission: pc,
+                self_deduct: sd,
+                guobu_unpaid: guobu,
+                net_ship: ns,
+                gross_profit: gp,
+                promo_fee: pfo,
+                shipping_fee: sf,
+              };
+            }
+          }
+        }
+      }catch(e){}
+    }
+    // Load guihua data for 规划利润 (per-category when category or person selected)
+    var planProfit=null;
+    try{
+      var selPeriod=document.getElementById('selPeriod');
+      var periodLabel=selPeriod&&selPeriod.value?selPeriod.value:'';
+      var selCat=document.getElementById('selCategory');
+      var catLabel=selCat&&selCat.value?selCat.value:'';
+      var selPer=document.getElementById('selPerson');
+      var perLabel=selPer&&selPer.value?selPer.value:'';
+      if(periodLabel){
+        // Fetch per-category guihua data
+        var guiCatRes=await fetch('/api/category-data/guihua?period='+encodeURIComponent(periodLabel));
+        if(guiCatRes.ok){
+          var guiCatData=await guiCatRes.json();
+          if(guiCatData&&guiCatData.categories&&guiCatData.categories.length>0){
+            if(catLabel && catLabel!=='全部品类'){
+              // Check if parent category: sum children's arrived_profit
+              var cfgGui=getFixedConfig();
+              var childMapGui={};
+              (cfgGui&&cfgGui.categories||[]).forEach(function(c){if(c.parent){(childMapGui[c.parent]=childMapGui[c.parent]||[]).push(c.name);}});
+              if(childMapGui[catLabel]&&childMapGui[catLabel].length>0){
+                var childrenGui=childMapGui[catLabel];
+                var sumProfit=0;
+                for(var ci=0;ci<guiCatData.categories.length;ci++){
+                  for(var cj=0;cj<childrenGui.length;cj++){
+                    if(guiCatData.categories[ci].name.replace(/[\/\\ ]/g,'')===childrenGui[cj].replace(/[\/\\ ]/g,'')){
+                      sumProfit+=guiCatData.categories[ci].arrived_profit||0;
+                    }
+                  }
+                }
+                planProfit=sumProfit;
+              }else{
+                var matched=guiCatData.categories.find(function(c){return c.name.replace(/[\/\\ ]/g,'')===catLabel.replace(/[\/\\ ]/g,'');});
+                if(matched&&matched.arrived_profit!=null)planProfit=matched.arrived_profit;
+              }
+            } else if(perLabel){
+              // Person selected: sum arrived_profit for person's categories
+              var cfg=getFixedConfig();
+              var personCats=[];
+              if(cfg&&cfg.categories){
+                for(var ci=0;ci<cfg.categories.length;ci++){
+                  if(cfg.categories[ci].person===perLabel)personCats.push(cfg.categories[ci].name);
+                }
+              }
+              var sumProfit=0;
+              for(var ci=0;ci<guiCatData.categories.length;ci++){
+                if(personCats.indexOf(guiCatData.categories[ci].name)>=0){
+                  sumProfit+=guiCatData.categories[ci].arrived_profit||0;
+                }
+              }
+              planProfit=sumProfit;
+            } else {
+              // 全部品类: sum all categories' arrived_profit
+              planProfit=guiCatData.categories.reduce(function(s,c){return s+(c.arrived_profit||0);},0);
+            }
+          }
+        }
+      }
+    // 全部品类: 补充项目特价/百亿红包/支付宝管理费/税费/货损
+    if((!catVal||catVal==='全部'||catVal==='全部品类')&&(!perVal||perVal===''||perVal==='全部负责人')){
+      try{
+        var enrPeriod=document.getElementById('selPeriod').value;
+        if(enrPeriod){
+          var enrRes=await fetch('/api/category-data/shiji?period='+encodeURIComponent(enrPeriod));
+          if(enrRes.ok){
+            var enrData=await enrRes.json();
+            if(enrData&&enrData.categories&&enrData.categories.length>0){
+              var eNs=0,eGp=0,eSf=0,ePf=0,eMp=0,eMs=0,ePfo=0,ePc=0,eSd=0,ePr=0,eSs=0,eInst=0,eGuobu=0,ePs=0,eBaiyi=0,eTax=0,eDmg=0;
+              var eAlipayList=[];
+              // Load category config for tax_rate/damage_rate
+              var enrCfg=getFixedConfig();
+              var enrCfgCats=enrCfg&&enrCfg.categories?enrCfg.categories:[];
+              enrData.categories.forEach(function(c){
+                if(c.name.indexOf('(pdd)')!==-1) return; // 排除PDD
+                // 汇总品类数据
+                eNs+=c.net_ship||0; eGp+=c.gross||0;
+                eSf+=c.shipping_fee||0; ePf+=c.platform_fee||0;
+                eMp+=c.mgr_ppl||0; eMs+=c.mgr_sale||0;
+                ePfo+=c.promo||0; ePc+=c.youpin||0; eSd+=c.self_deduct||0;
+                ePr+=c.rebate||0; eSs+=c.special||0; eInst+=c.install||0;
+                eGuobu+=c.guobu||0;
+                ePs+=c.project||0;
+                eBaiyi+=c.baiyi||0;
+                // 税费=(净发货-自补扣除)*税率，货损=(净发货-自补扣除)*货损率
+                var cfg=enrCfgCats.find(function(cc){return cc.name===c.name;});
+                var base=c.net_ship-c.self_deduct;
+                var tRate=cfg?parseFloat(String(cfg.tax_rate||'0').replace('%',''))/100:0.02;
+                var dRate=cfg?parseFloat(String(cfg.damage_rate||'0').replace('%',''))/100:0.008;
+                eTax+=base*tRate;
+                eDmg+=base*dRate;
+                eAlipayList.push(c.name);
+              });
+              var eAlipaySum=0,eAlipayOk=false;
+              for(var ai=0;ai<eAlipayList.length;ai++){
+                try{
+                  var ar=await fetch('/api/alipay-summary?period='+encodeURIComponent(enrPeriod)+'&category='+encodeURIComponent(eAlipayList[ai]));
+                  if(ar.ok){var ad=await ar.json();if(ad&&ad.hasData){if(!eAlipayOk)eAlipayOk=true;eAlipaySum+=ad.total;}}
+                }catch(ex){}
+              }
+              // 用品类汇总数据覆盖kpiData
+              var eTotalExp=eSf+ePf+eMp+eMs+ePfo+ePc+eSd;
+              // 用Excel"利润"列汇总（不重新计算）
+              var eProfitSum=0;
+              enrData.categories.forEach(function(c){
+                if(c.name.indexOf('(pdd)')!==-1) return;
+                eProfitSum+=c.profit||0;
+              });
+              kpiData={
+                v_AB:eNs, v_AR:eGp,
+                v_EL:eSf, v_ED:ePfo,
+                v_AZ:eNs>0?eGp/eNs:0,
+                v_BH:eTotalExp,
+                v_AF:eInst,
+                promo_rebate:ePr, slow_special:eSs,
+                project_special:ePs, baiyi:eBaiyi,
+                platform_fee:ePf, mgmt_ppl:eMp, mgmt_sale:eMs,
+                tax_fee:Math.round(eTax), damage_fee:Math.round(eDmg),
+                premium_commission:ePc, self_deduct:eSd,
+                guobu_unpaid:eGuobu,
+                net_ship:eNs, gross_profit:eGp,
+                promo_fee:ePfo, shipping_fee:eSf,
+                install:eInst,
+                profit:eProfitSum,
+                alipay_mgmt_fee:eAlipayOk?eAlipaySum:undefined,
+              };
+            }
+          }
+        }
+      }catch(e){}
+    }
+    }catch(e){}
+    buildAllFromKPI(kpiData,blueprintTarget,planProfit);
+
+    setBlueprintTarget(blueprintTarget);
+    renderTrendSection();
+    renderIncomeExpenseCharts();
+    renderInventoryData();
+    try{
+      var opsRes=await fetch('/api/ops-analysis?period='+encodeURIComponent(periodLabel)+'&category='+encodeURIComponent((document.getElementById('selCategory')||{}).value||'全部品类'));
+      if(opsRes.ok){var opsData=await opsRes.json();document.getElementById("opsAnalysis").value=opsData.content||"";}
+    }catch(e){}
+  }
+}
+function setBlueprintTarget(v){lastBlueprintTarget=v;}
+
+function buildAllFromKPI(kpi,blueprintTarget,planProfit){
+  lastKPIData=kpi;
+  var v_AB=kpi.v_AB||0,v_BH=kpi.v_BH||0,v_AR=kpi.v_AR||0,v_AZ=kpi.v_AZ||0;
+  var v_AF=kpi.v_AF||0,v_ED=kpi.v_ED||0,v_EL=kpi.v_EL||0;
+  var v_DF=kpi.v_DF||0,v_CX=kpi.v_CX||0,v_J=kpi.v_J||0;
+  var trendVals=kpi.trend||[0,0,0,0];
+  var trendMons=['1月','2月','3月','4月'];
+  var gp=v_AR,pr=kpi.promo_rebate||0,ss=kpi.slow_special||0,ps=kpi.project_special||0;
+  var sf=v_EL,pf=kpi.platform_fee||0,mp=kpi.mgmt_ppl||0;
+  var ms=kpi.alipay_mgmt_fee!==undefined?(kpi.alipay_mgmt_fee*-1):(kpi.mgmt_sale||0);
+  var pfo=v_ED,pc=kpi.premium_commission||0,sd=kpi.self_deduct||0,baiyi=kpi.baiyi||0;
+  var tf=kpi.tax_fee||0,df=kpi.damage_fee||0;
+  var inst=kpi.install||v_AF||0;
+  var actualProfit=(kpi.alipay_mgmt_fee!==undefined||kpi.profit==null)?(gp+pr+ss+ps-inst-sf-pf-mp-ms-pfo-pc-sd-baiyi-tf-df):kpi.profit;
+  var hasBlueprint=(blueprintTarget!==undefined&&blueprintTarget!==null&&blueprintTarget!==0);
+  var planTarget=hasBlueprint?blueprintTarget:0;
+  var achieveRate=planTarget>0?actualProfit/planTarget:0;
+  var achieveGap=actualProfit-planTarget;
+
+  var el;
+  el=document.getElementById('kpi-plan-target');if(el)el.textContent=hasBlueprint?fmt(blueprintTarget):'--';
+  el=document.getElementById('kpi-plan-source');if(el)el.textContent=hasBlueprint?'取自蓝图（匹配类目+月份）':'--';
+  el=document.getElementById('kpi-real-profit');if(el)el.textContent=fmt(actualProfit);
+  el=document.getElementById('kpi-achieve-rate');if(el)el.textContent=planTarget>0?fmtPct(achieveRate):'--';
+  el=document.getElementById('kpi-achieve-gap');if(el){el.textContent=planTarget>0?fmt(achieveGap):'--';el.style.color=achieveGap>=0?'var(--green)':'var(--red)';}
+  el=document.getElementById('kpi-plan-profit');if(el)el.textContent=planProfit!=null?fmt(planProfit):'--';
+  el=document.getElementById('kpi-plan-rate');if(el){var planProfitVal=planProfit||0;el.textContent=planProfitVal>0?fmtPct(actualProfit/planProfitVal):'--';el.style.color=planProfitVal>0&&(actualProfit/planProfitVal)>=1?'var(--green)':'var(--red)';}
+  el=document.getElementById('kpi-ab2');if(el)el.textContent=fmt(v_AB);
+  el=document.getElementById('kpi-expense');if(el)el.textContent=fmt(v_BH);
+  el=document.getElementById('kpi-gross-amount');if(el)el.textContent=fmt(v_AR);
+  el=document.getElementById('kpi-gross-rate');if(el)el.textContent=v_AB!==0?fmtPct(v_AR/v_AB):'--';
+  el=document.getElementById('kpi-exp-rate');if(el)el.textContent=v_AB!==0?fmtPct(v_BH/v_AB):'--';
+}
+
+function saveOpsAuto(){clearTimeout(window._opsTimer);window._opsTimer=setTimeout(function(){saveOpsAnalysis();},1000);}
+async function saveOpsAnalysis(){
+  var content=document.getElementById("opsAnalysis")?document.getElementById("opsAnalysis").value:"";
+  var period=document.getElementById("selPeriod")?document.getElementById("selPeriod").value:"";
+  var category=document.getElementById("selCategory")?document.getElementById("selCategory").value:"全部品类";
+  try{await fetch("/api/ops-analysis",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({period:period,category:category,content:content})});var s=document.getElementById("opsSaveStatus");if(s){s.style.display="inline";setTimeout(function(){s.style.display="none";},2000);}}catch(e){}
+}
+
+function switchPage(id){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav-tab').forEach(function(b){b.classList.remove('active');});
+  var pg=document.getElementById('page-'+id);
+  if(pg)pg.classList.add('active');
+  var tb=document.querySelector('.nav-tab[data-page="'+id+'"]');
+  if(tb)tb.classList.add('active');
+  // Show filterBar only on report page
+  var fb=document.getElementById('filterBar');
+  if(fb)fb.style.display=(id==='report'?'flex':'none');
+  if(id==='report'){loadDashboard();}
+  if(id==='meeting'){if(typeof initMeetingPage==='function')initMeetingPage();}
+}
+
+
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="/render-system.js?v=5">
+</script>
+
+
+// ══════════════════════════════════════════════════════
+
+<!-- Init moved to DOMContentLoaded handler above -->
+</body>
+</html>
