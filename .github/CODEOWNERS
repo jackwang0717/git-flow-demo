@@ -1,0 +1,16 @@
+# 代码责任人
+# 格式: 文件模式 @负责人
+
+# 默认负责人（修改以下为你们的 GitHub 用户名）
+* @your-team-lead
+
+# 前端代码
+src/components/** @frontend-dev
+src/pages/** @frontend-dev
+
+# 后端代码
+src/api/** @backend-dev
+
+# 配置文件
+*.config.js @your-team-lead
+.github/** @your-team-lead
