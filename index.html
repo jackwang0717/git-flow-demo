@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSI 盘货采购预估系统</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root {
+  --bg: #0f172a; --surface: #1e293b; --surface2: #334155; --border: #475569;
+  --text: #f1f5f9; --text2: #94a3b8; --accent: #3b82f6; --accent2: #2563eb;
+  --green: #22c55e; --red: #ef4444; --amber: #f59e0b; --purple: #a855f7;
+  --radius: 8px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height:100vh; }
+h1 { font-size:1.5rem; font-weight:700; }
+h2 { font-size:1.15rem; font-weight:600; margin-bottom:12px; }
+
+/* Layout */
+.app { display:flex; flex-direction:column; height:100vh; }
+.header { padding:16px 24px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:16px; }
+.header .logo { width:36px; height:36px; background:var(--accent); border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.1rem; }
+.header .stats { margin-left:auto; display:flex; gap:20px; font-size:.85rem; color:var(--text2); }
+.header .stats span b { color:var(--text); font-weight:600; }
+
+.main { flex:1; overflow:hidden; display:flex; }
+.sidebar { width:320px; min-width:320px; background:var(--surface); border-right:1px solid var(--border); overflow-y:auto; padding:16px; }
+.content { flex:1; overflow:auto; padding:20px; }
+
+/* Cards */
+.card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:12px; }
+.card-header { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+.card-header .icon { width:28px; height:28px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:.85rem; }
+
+/* Upload */
+.upload-zone { border:2px dashed var(--border); border-radius:var(--radius); padding:24px; text-align:center; cursor:pointer; transition:.2s; }
+.upload-zone:hover { border-color:var(--accent); background:rgba(59,130,246,.05); }
+.upload-zone.done { border-color:var(--green); background:rgba(34,197,94,.05); }
+.upload-zone .label { font-size:.9rem; margin-top:8px; color:var(--text2); }
+.upload-zone .fname { font-size:.8rem; color:var(--green); margin-top:4px; }
+
+/* Params */
+.param-row { display:flex; align-items:center; justify-content:space-between; padding:6px 0; }
+.param-row label { font-size:.85rem; color:var(--text2); }
+.param-row input, .param-row select { background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:4px; padding:4px 8px; width:80px; text-align:right; font-size:.85rem; }
+/* Hide number input spinners */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none; margin: 0;
+}
+input[type="number"] { -moz-appearance: textfield; }
+
+/* Buttons */
+.btn { padding:8px 16px; border-radius:6px; border:none; cursor:pointer; font-size:.85rem; font-weight:600; transition:.2s; }
+.btn-primary { background:var(--accent); color:#fff; }
+.btn-primary:hover { background:var(--accent2); }
+.btn-success { background:var(--green); color:#fff; }
+.btn-success:hover { opacity:.9; }
+.btn-warning { background:var(--amber); color:#000; }
+.btn-danger { background:var(--red); color:#fff; }
+.btn-sm { padding:4px 10px; font-size:.75rem; }
+.btn:disabled { opacity:.4; cursor:not-allowed; }
+
+/* Table */
+.table-wrap { overflow:auto; max-height:calc(100vh - 160px); border-radius:var(--radius); border:1px solid var(--border); }
+table { width:100%; border-collapse:collapse; font-size:.8rem; }
+thead { position:sticky; top:0; z-index:2; }
+th { background:var(--surface2); color:var(--text2); padding:8px 10px; text-align:left; font-weight:600; white-space:nowrap; border-bottom:2px solid var(--border); cursor:pointer; user-select:none; }
+th:hover { color:var(--text); }
+th .sort { font-size:.65rem; margin-left:2px; opacity:.5; }
+td { padding:6px 10px; border-bottom:1px solid var(--border); white-space:nowrap; }
+tr:hover td { background:rgba(59,130,246,.05); }
+tr.slow td { opacity:.4; }
+tr.spike td { background:rgba(245,158,11,.05); }
+tr.spike:hover td { background:rgba(245,158,11,.1); }
+td.editable { cursor:pointer; position:relative; }
+td.editable:hover { background:rgba(59,130,246,.15) !important; }
+td.editing input { background:var(--surface2); border:2px solid var(--accent); color:var(--text); padding:2px 6px; width:60px; border-radius:4px; font-size:.8rem; text-align:right; }
+
+/* Tags */
+.tag { display:inline-block; padding:2px 6px; border-radius:4px; font-size:.7rem; font-weight:600; }
+.tag-normal { background:rgba(34,197,94,.15); color:var(--green); }
+.tag-slow { background:rgba(239,68,68,.15); color:var(--red); }
+.tag-spike { background:rgba(245,158,11,.15); color:var(--amber); }
+.tag-stable { background:rgba(59,130,246,.15); color:var(--accent); }
+
+/* Progress */
+.progress-bar { height:6px; background:var(--surface2); border-radius:3px; overflow:hidden; margin-top:4px; }
+.progress-bar .fill { height:100%; border-radius:3px; transition:width .3s; }
+.progress-bar .fill-green { background:var(--green); }
+.progress-bar .fill-amber { background:var(--amber); }
+.progress-bar .fill-red { background:var(--red); }
+
+/* Tabs */
+.tabs { display:flex; gap:4px; margin-bottom:16px; }
+.tab { padding:8px 16px; border-radius:6px; font-size:.85rem; cursor:pointer; color:var(--text2); transition:.2s; }
+.tab.active { background:var(--accent); color:#fff; }
+.tab:hover:not(.active) { background:var(--surface2); }
+
+/* Summary */
+.summary-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+.summary-item { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px; }
+.summary-item .val { font-size:1.6rem; font-weight:700; }
+.summary-item .lbl { font-size:.8rem; color:var(--text2); margin-top:2px; }
+
+/* Toast */
+.toast { position:fixed; bottom:24px; right:24px; padding:12px 20px; border-radius:8px; font-size:.85rem; z-index:200; animation:slideIn .3s; }
+.toast-success { background:var(--green); color:#fff; }
+.toast-error { background:var(--red); color:#fff; }
+@keyframes slideIn { from { transform:translateY(20px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+
+/* Scrollbar */
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background:var(--surface); }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">P</div>
+    <h1>PSI 盘货采购预估系统</h1>
+    <div class="stats" id="headerStats">
+      <span>产品 <b id="statProducts">0</b></span>
+      <span>正常 <b id="statNormal">0</b></span>
+      <span>滞销 <b id="statSlow">0</b></span>
+      <span>总金额 <b id="statAmount">¥0</b></span>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <!-- Upload Section -->
+      <div class="card">
+        <div class="card-header">
+          <div class="icon" style="background:rgba(59,130,246,.2);color:var(--accent);">1</div>
+          <h2>数据上传</h2>
+        </div>
+        <div class="upload-zone" id="uploadPSI" onclick="document.getElementById('filePSI').click()">
+          <div style="font-size:1.5rem;">📦</div>
+          <div class="label">上传PSI盘货表 (.xlsx)</div>
+          <div class="fname" id="psiFileName"></div>
+          <div style="font-size:.7rem;color:var(--text2);margin-top:4px;">仅读取：型号、单价、当前库存、最小起订量</div>
+          <input type="file" id="filePSI" accept=".xlsx,.xls" style="display:none" onchange="handlePSIUpload(this)">
+        </div>
+        <div style="margin-top:10px;">
+          <div class="upload-zone" id="uploadSales" onclick="document.getElementById('fileSales').click()" style="padding:16px;">
+            <div style="font-size:1.2rem;">📊</div>
+            <div class="label" style="font-size:.8rem;">上传日销售数据 (可多选)</div>
+            <div class="fname" id="salesFileName"></div>
+            <div style="font-size:.7rem;color:var(--text2);margin-top:4px;">仅采集PSI表中已有型号的销售数据</div>
+            <input type="file" id="fileSales" accept=".xlsx,.xls" multiple style="display:none" onchange="handleSalesUpload(this)">
+          </div>
+        </div>
+      </div>
+
+      <!-- Params Section -->
+      <div class="card">
+        <div class="card-header">
+          <div class="icon" style="background:rgba(168,85,247,.2);color:var(--purple);">2</div>
+          <h2>预估参数</h2>
+        </div>
+        <div class="param-row"><label>预算上限 (¥)</label><input type="number" id="paramBudget" value="300000" step="10000"></div>
+        <div class="param-row"><label>滞销阈值 (月)</label><input type="number" id="paramSlow" value="6" step="1"></div>
+        <div class="param-row"><label>大单倍数阈值</label><input type="number" id="paramSpike" value="3" step="0.5"></div>
+        <div style="font-size:.7rem;color:var(--text2);padding:2px 0 6px 0;line-height:1.4;">某月销量 > 其他月份均值 × 此阈值 → 判定大单异常，排除该月后用剩余月均值作为基线</div>
+
+        <div class="param-row"><label>预估月份①</label>
+          <select id="paramMonth1" style="width:80px;">
+            <option value="">--</option>
+            <option value="1">1月</option><option value="2">2月</option><option value="3">3月</option>
+            <option value="4">4月</option><option value="5">5月</option><option value="6">6月</option>
+            <option value="7">7月</option><option value="8" selected>8月</option><option value="9">9月</option>
+            <option value="10">10月</option><option value="11">11月</option><option value="12">12月</option>
+          </select>
+        </div>
+        <div class="param-row"><label>预估月份②</label>
+          <select id="paramMonth2" style="width:80px;">
+            <option value="">--</option>
+            <option value="1">1月</option><option value="2">2月</option><option value="3">3月</option>
+            <option value="4">4月</option><option value="5">5月</option><option value="6">6月</option>
+            <option value="7">7月</option><option value="8">8月</option><option value="9" selected>9月</option>
+            <option value="10">10月</option><option value="11">11月</option><option value="12">12月</option>
+          </select>
+        </div>
+        <div class="param-row"><label>预估月份③</label>
+          <select id="paramMonth3" style="width:80px;">
+            <option value="" selected>--</option>
+            <option value="1">1月</option><option value="2">2月</option><option value="3">3月</option>
+            <option value="4">4月</option><option value="5">5月</option><option value="6">6月</option>
+            <option value="7">7月</option><option value="8">8月</option><option value="9">9月</option>
+            <option value="10">10月</option><option value="11">11月</option><option value="12">12月</option>
+          </select>
+        </div>
+        <div style="font-size:.7rem;color:var(--text2);padding:2px 0 4px 0;line-height:1.4;">选择 "--" 则该月份不预估，不分配采购量</div>
+
+        <div class="param-row"><label>月份①占比</label><input type="number" id="paramRatio1" value="0.30" step="0.05" min="0" max="1"></div>
+        <div class="param-row"><label>月份②占比</label><input type="number" id="paramRatio2" value="0.35" step="0.05" min="0" max="1"></div>
+        <div class="param-row"><label>月份③占比</label><input type="number" id="paramRatio3" value="0.35" step="0.05" min="0" max="1"></div>
+        <div style="font-size:.7rem;color:var(--text2);padding:2px 0 6px 0;line-height:1.4;">各月占比之和 = 1，未选月份自动忽略</div>
+
+        <div class="param-row"><label>PSI Sheet名</label><input type="text" id="paramSheet" value="盘货表公司实需 终版" style="width:160px;text-align:left;"></div>
+        <div style="margin-top:8px;">
+          <div style="font-size:.85rem;color:var(--text2);margin-bottom:6px;">季节因子（每月）</div>
+          <div style="font-size:.7rem;color:var(--text2);margin-bottom:8px;">基于历史销售趋势，各月相对基期的销售强度系数。1.0=基期水平，&lt;1淡季，&gt;1旺季</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
+            <div class="param-row" style="padding:2px 0;"><label style="font-size:.75rem;">1月</label><input type="number" id="sf1" value="0.850" step="0.01" style="width:65px;"></div>
+            <div class="param-row" style="padding:2px 0;"><label style="font-size:.75rem;">2月</label><input type="number" id="sf2" value="0.720" step="0.01" style="width:65px;"></div>
+            <div class="param-row" style="padding:2px 0;"><label style="font-size:.75rem;">3月</label><input type="number" id="sf3" value="1.050" step="0.01" style="width:65px;"></div>
+            <div class="param-row" style="padding:2px 0;"><label style="font-size:.75rem;">4月</label><input type="number" id="sf4" value="1.080" step="0.01" style="width:65px;"></div>
+            <div class="param-row" style="padding:2px 0;"><label style="font-size:.75rem;">5月</label><input type="number" id="sf5" value="1.120" step="0.01" style="width:65px;"></div>
+            <div class="param-row" style="padding:2px 0;"><label style="font-size:.75rem;">6月</label><input type="number" id="sf6" value="1.170" step="0.01" style="width:65px;"></div>
+            <div class="param-row" style="padding:2px 0;"><label style="font-size:.75rem;">7月</label><input type="number" id="sf7" value="1.040" step="0.01" style="width:65px;"></div>
+            <div class="param-row" style="padding:2px 0;"><label style="font-size:.75rem;">8月</label><input type="number" id="sf8" value="0.930" step="0.01" style="width:65px;"></div>
+            <div class="param-row" style="padding:2px 0;"><label style="font-size:.75rem;">9月</label><input type="number" id="sf9" value="0.867" step="0.01" style="width:65px;"></div>
+            <div class="param-row" style="padding:2px 0;"><label style="font-size:.75rem;">10月</label><input type="number" id="sf10" value="1.090" step="0.01" style="width:65px;"></div>
+            <div class="param-row" style="padding:2px 0;"><label style="font-size:.75rem;">11月</label><input type="number" id="sf11" value="1.300" step="0.01" style="width:65px;"></div>
+            <div class="param-row" style="padding:2px 0;"><label style="font-size:.75rem;">12月</label><input type="number" id="sf12" value="1.480" step="0.01" style="width:65px;"></div>
+          </div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="runCalculation()" id="btnRun" disabled>▶ 运行预估</button>
+        </div>
+      </div>
+
+      <!-- Export Section -->
+      <div class="card">
+        <div class="card-header">
+          <div class="icon" style="background:rgba(34,197,94,.2);color:var(--green);">3</div>
+          <h2>导出结果</h2>
+        </div>
+        <button class="btn btn-success" style="width:100%;" onclick="exportExcel()" id="btnExport" disabled>📥 导出 Excel</button>
+        <div style="margin-top:8px;font-size:.75rem;color:var(--text2);">在原表最右边新增列：预估月份①②③ + 合计</div>
+      </div>
+
+      <!-- Budget Progress -->
+      <div class="card" id="budgetCard" style="display:none;">
+        <div class="card-header"><h2 style="margin:0;">预算使用</h2></div>
+        <div style="display:flex;justify-content:space-between;font-size:.85rem;">
+          <span id="budgetUsed">¥0</span>
+          <span id="budgetTotal">/ ¥300,000</span>
+        </div>
+        <div class="progress-bar" style="margin-top:8px;">
+          <div class="fill fill-green" id="budgetFill" style="width:0%"></div>
+        </div>
+        <div style="font-size:.75rem;color:var(--text2);margin-top:4px;" id="budgetPct">0%</div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content">
+      <!-- Empty State -->
+      <div id="emptyState" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text2);">
+        <div style="font-size:4rem;margin-bottom:16px;">📋</div>
+        <div style="font-size:1.2rem;font-weight:600;margin-bottom:8px;">开始预估</div>
+        <div style="font-size:.9rem;">上传PSI盘货表 → 设置参数 → 点击"运行预估"</div>
+      </div>
+
+      <!-- Results -->
+      <div id="resultsArea" style="display:none;">
+        <!-- Summary -->
+        <div class="summary-grid">
+          <div class="summary-item"><div class="val" id="sumTotal">0</div><div class="lbl">总产品数</div></div>
+          <div class="summary-item"><div class="val" style="color:var(--green)" id="sumNormal">0</div><div class="lbl">正常 (进货)</div></div>
+          <div class="summary-item"><div class="val" style="color:var(--red)" id="sumSlow">0</div><div class="lbl">滞销 (不进货)</div></div>
+          <div class="summary-item"><div class="val" style="color:var(--amber)" id="sumSpike">0</div><div class="lbl">大单异常</div></div>
+        </div>
+
+        <!-- Tabs + Filters -->
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+          <div class="tabs">
+            <div class="tab active" onclick="setFilter('all',this)">全部</div>
+            <div class="tab" onclick="setFilter('normal',this)">正常</div>
+            <div class="tab" onclick="setFilter('slow',this)">滞销</div>
+            <div class="tab" onclick="setFilter('spike',this)">大单异常</div>
+          </div>
+          <div style="flex:1;">
+            <input type="text" id="searchInput" placeholder="搜索型号..." oninput="renderTable()" style="width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:6px;font-size:.85rem;">
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap">
+          <table id="resultTable">
+            <thead>
+              <tr>
+                <th onclick="sortTable(0)">型号 <span class="sort">⇅</span></th>
+                <th onclick="sortTable(1)">单价 <span class="sort">⇅</span></th>
+                <th onclick="sortTable(2)">当前库存 <span class="sort">⇅</span></th>
+                <th onclick="sortTable(3)">前1月日均 <span class="sort">⇅</span></th>
+                <th onclick="sortTable(4)">前3月日均 <span class="sort">⇅</span></th>
+                <th onclick="sortTable(5)">月均销 <span class="sort">⇅</span></th>
+                <th onclick="sortTable(6)">基线 <span class="sort">⇅</span></th>
+                <th onclick="sortTable(7)">周转(月) <span class="sort">⇅</span></th>
+                <th>状态</th>
+                <th onclick="sortTable(9)">AB最小 <span class="sort">⇅</span></th>
+                <th onclick="sortTable(10)">季节因子 <span class="sort">⇅</span></th>
+                <th onclick="sortTable(11)" id="thPred1">预月份① <span class="sort">⇅</span></th>
+                <th onclick="sortTable(12)" id="thPred2">预月份② <span class="sort">⇅</span></th>
+                <th onclick="sortTable(13)" id="thPred3">预月份③ <span class="sort">⇅</span></th>
+                <th onclick="sortTable(14)" id="thQ1">月份①(Q) <span class="sort">⇅</span></th>
+                <th onclick="sortTable(15)" id="thQ2">月份②(R) <span class="sort">⇅</span></th>
+                <th onclick="sortTable(16)" id="thQ3">月份③ <span class="sort">⇅</span></th>
+                <th onclick="sortTable(17)">合计(BO) <span class="sort">⇅</span></th>
+                <th onclick="sortTable(18)">采购后可销月 <span class="sort">⇅</span></th>
+                <th onclick="sortTable(19)">金额 <span class="sort">⇅</span></th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// Global State
+// ============================================================
+let G = {
+  psiData: null,       // raw rows from PSI sheet
+  psiModels: new Set(), // all model IDs from PSI (for sales filtering)
+  salesData: {},       // { modelId: { month: qty } }
+  products: [],
+  filtered: [],
+  sortCol: -1,
+  sortAsc: true,
+  filter: 'all',
+  psiWb: null,
+  psiSheetName: '',
+  activeMonths: [],
+  headerRowIdx: -1,    // which row is header (for export)
+  dataStartRow: -1,    // first data row in original sheet
+};
+
+// Days in each month (non-leap year)
+const DAYS_IN_MONTH = { 1:31, 2:28, 3:31, 4:30, 5:31, 6:30, 7:31, 8:31, 9:30, 10:31, 11:30, 12:31 };
+
+// ============================================================
+// 1. File Upload
+// ============================================================
+function handlePSIUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  document.getElementById('psiFileName').textContent = file.name;
+  document.getElementById('uploadPSI').classList.add('done');
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      G.psiWb = XLSX.read(e.target.result, { type: 'array' });
+      const sn = document.getElementById('paramSheet').value;
+      G.psiSheetName = sn;
+      const ws = G.psiWb.Sheets[sn];
+      if (!ws) {
+        alert('找不到Sheet: ' + sn + '\n可用: ' + G.psiWb.SheetNames.join(', '));
+        return;
+      }
+      const rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      G.psiData = rawRows;
+
+      // Auto-detect: find first row with valid model in col A
+      // Typically row 0 = header, row 1+ = data
+      // We only extract: model(A=0), price(E=4), stock(H=7), abMin(AB=27)
+      const models = new Set();
+      let headerFound = -1;
+      for (let i = 0; i < rawRows.length; i++) {
+        const row = rawRows[i];
+        const model = String(row[0] || '').trim();
+        if (model && model.length > 2 && !/^\d+$/.test(model) === false || model.length >= 4) {
+          // Skip if it looks like a header label
+          if (model === '型号' || model === '品番' || model === 'Model') {
+            headerFound = i;
+            continue;
+          }
+          // This looks like a product model
+          if (headerFound < 0 && i > 0) headerFound = 0; // fallback
+          models.add(model);
+        }
+      }
+      G.psiModels = models;
+      G.headerRowIdx = headerFound >= 0 ? headerFound : 0;
+      G.dataStartRow = headerFound >= 0 ? headerFound + 1 : 1;
+
+      toast('PSI表加载成功: ' + models.size + ' 个型号', 'success');
+
+      // Re-filter sales data to only PSI models
+      refilterSalesData();
+
+      document.getElementById('btnRun').disabled = false;
+    } catch(err) {
+      toast('文件解析失败: ' + err.message, 'error');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function refilterSalesData() {
+  // Remove sales entries for models not in PSI
+  if (G.psiModels.size === 0) return;
+  const before = Object.keys(G.salesData).length;
+  for (const model of Object.keys(G.salesData)) {
+    if (!G.psiModels.has(model)) {
+      delete G.salesData[model];
+    }
+  }
+  const after = Object.keys(G.salesData).length;
+  if (before !== after) {
+    toast('日销数据已过滤: ' + after + '/' + before + ' 个型号匹配PSI表', 'success');
+  }
+}
+
+function handleSalesUpload(input) {
+  const files = input.files;
+  if (!files.length) return;
+  const names = [];
+  let loaded = 0;
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    names.push(file.name);
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const wb = XLSX.read(e.target.result, { type: 'array' });
+        const ws = wb.Sheets['sheetTitle'] || wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+        let matchedCount = 0;
+        rows.forEach(r => {
+          const qty = parseFloat(r['数量']);
+          if (qty <= 0) return;
+          const pid = String(r['货品编号'] || '').trim();
+          const dateStr = r['时间'];
+          if (!pid || !dateStr) return;
+
+          // Only collect if model exists in PSI
+          if (G.psiModels.size > 0 && !G.psiModels.has(pid)) return;
+
+          let month;
+          if (typeof dateStr === 'number') {
+            const d = new Date((dateStr - 25569) * 86400000);
+            month = d.getMonth() + 1;
+          } else {
+            month = new Date(dateStr).getMonth() + 1;
+          }
+          if (isNaN(month)) return;
+          if (!G.salesData[pid]) G.salesData[pid] = {};
+          G.salesData[pid][month] = (G.salesData[pid][month] || 0) + qty;
+          matchedCount++;
+        });
+        loaded++;
+        document.getElementById('salesFileName').textContent = names.join(', ');
+        document.getElementById('uploadSales').classList.add('done');
+        if (loaded === files.length) {
+          const salesModelCount = Object.keys(G.salesData).length;
+          toast('日销数据加载: ' + salesModelCount + ' 个PSI型号有销售记录', 'success');
+        }
+      } catch(err) {
+        toast('日销文件解析失败: ' + err.message, 'error');
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+}
+
+// ============================================================
+// 2. Core Calculation Engine
+// ============================================================
+function getSeasonalFactors() {
+  const sf = {};
+  for (let m = 1; m <= 12; m++) {
+    sf[m] = parseFloat(document.getElementById('sf' + m).value) || 1.0;
+  }
+  return sf;
+}
+
+function getMonthName(m) {
+  return m + '月';
+}
+
+function runCalculation() {
+  if (!G.psiData) { toast('请先上传PSI盘货表', 'error'); return; }
+
+  const budget = parseFloat(document.getElementById('paramBudget').value) || 300000;
+  const slowThreshold = parseFloat(document.getElementById('paramSlow').value) || 6;
+  const spikeRatio = parseFloat(document.getElementById('paramSpike').value) || 3;
+  const seasonalFactors = getSeasonalFactors();
+
+  // Parse active months (skip blank "--")
+  const rawMonths = [
+    { month: document.getElementById('paramMonth1').value, ratio: parseFloat(document.getElementById('paramRatio1').value) || 0 },
+    { month: document.getElementById('paramMonth2').value, ratio: parseFloat(document.getElementById('paramRatio2').value) || 0 },
+    { month: document.getElementById('paramMonth3').value, ratio: parseFloat(document.getElementById('paramRatio3').value) || 0 },
+  ];
+
+  const activeMonths = [];
+  rawMonths.forEach(rm => {
+    if (rm.month !== '' && rm.month !== undefined) {
+      activeMonths.push({ month: parseInt(rm.month), ratio: rm.ratio });
+    }
+  });
+
+  if (activeMonths.length === 0) {
+    toast('请至少选择一个预估月份', 'error');
+    return;
+  }
+
+  // Normalize ratios so they sum to 1
+  const ratioSum = activeMonths.reduce((s, m) => s + m.ratio, 0);
+  if (ratioSum > 0) {
+    activeMonths.forEach(m => m.ratio = m.ratio / ratioSum);
+  } else {
+    activeMonths.forEach(m => m.ratio = 1 / activeMonths.length);
+  }
+
+  G.activeMonths = activeMonths;
+
+  // The first forecast month (smallest) for "前1月/前3月" calculation
+  const firstForecastMonth = Math.min(...activeMonths.map(am => am.month));
+
+  // Compute baseline seasonal average from months 3-6
+  const baselineMonths = [3, 4, 5, 6];
+  const avgBaselineSeasonal = baselineMonths.reduce((s, m) => s + seasonalFactors[m], 0) / baselineMonths.length;
+
+  // Seasonal adjusted factor for each active month
+  activeMonths.forEach(am => {
+    am.factor = seasonalFactors[am.month] / avgBaselineSeasonal;
+  });
+
+  const data = G.psiData;
+  const products = [];
+
+  // Parse rows starting from dataStartRow
+  // Only read: model (col A=0), price (col E=4), stock (col H=7), abMin (col AB=27)
+  for (let i = G.dataStartRow; i < data.length; i++) {
+    const row = data[i];
+    const model = row[0];
+    if (model === '' || model === null || model === undefined) continue;
+    const pid = String(model).trim();
+    if (!pid || pid.length < 2) continue;
+
+    const price = parseFloat(row[4]) || 0;
+    const stock = parseFloat(row[7]) || 0;
+    const abMin = parseInt(row[27]) || 0;
+
+    // Get sales data ONLY from daily sales upload (no PSI K-N columns)
+    const ds = G.salesData[pid] || {};
+
+    // Build monthly sales map from daily sales data
+    const monthlySales = {};
+    for (let m = 1; m <= 12; m++) {
+      if (ds[m] && ds[m] > 0) monthlySales[m] = ds[m];
+    }
+
+    // Calculate average from available months
+    const posMonths = Object.values(monthlySales).filter(v => v > 0);
+    const nPos = posMonths.length;
+    const avgMonthly = nPos > 0 ? posMonths.reduce((a,b) => a+b, 0) / nPos : 0;
+
+    // ---- Daily average sales ----
+    // 前1月日均 = month before first forecast month
+    let prev1Month = firstForecastMonth - 1;
+    if (prev1Month < 1) prev1Month = 12;
+    const prev1Sales = monthlySales[prev1Month] || 0;
+    const prev1Days = DAYS_IN_MONTH[prev1Month];
+    const dailyPrev1 = prev1Days > 0 ? prev1Sales / prev1Days : 0;
+
+    // 前3月日均 = 3 months before first forecast month
+    const prev3Months = [];
+    for (let k = 1; k <= 3; k++) {
+      let mm = firstForecastMonth - k;
+      if (mm < 1) mm += 12;
+      prev3Months.push(mm);
+    }
+    let prev3TotalSales = 0;
+    let prev3TotalDays = 0;
+    prev3Months.forEach(mm => {
+      prev3TotalSales += (monthlySales[mm] || 0);
+      prev3TotalDays += DAYS_IN_MONTH[mm];
+    });
+    const dailyPrev3 = prev3TotalDays > 0 ? prev3TotalSales / prev3TotalDays : 0;
+
+    // Spike detection
+    let isSpike = false;
+    let baseline = avgMonthly;
+    if (nPos >= 2) {
+      const mx = Math.max(...posMonths);
+      const others = posMonths.filter(v => v < mx);
+      if (others.length > 0) {
+        const otherAvg = others.reduce((a,b) => a+b, 0) / others.length;
+        if (otherAvg > 0 && mx / otherAvg > spikeRatio) {
+          isSpike = true;
+          baseline = otherAvg;
+        }
+      }
+    }
+
+    // Slow-moving check (using spike-adjusted baseline)
+    const turnover = baseline > 0 ? stock / baseline : 999;
+    const isSlow = turnover > slowThreshold;
+
+    // Seasonal prediction for each active month
+    const predictions = activeMonths.map(am => ({
+      month: am.month,
+      factor: am.factor,
+      pred: Math.max(0, Math.round(baseline * am.factor))
+    }));
+
+    // Combined seasonal factor for display
+    const combinedFactor = predictions.reduce((s, p) => s + p.factor, 0);
+
+    products.push({
+      rowIdx: i, model: pid, price, stock, abMin,
+      monthlySales,
+      avgMonthly, baseline, isSpike, turnover, isSlow,
+      dailyPrev1, dailyPrev3,
+      predictions, combinedFactor,
+      q: new Array(activeMonths.length).fill(0),
+      total: 0, amount: 0
+    });
+  }
+
+  // Separate normal and slow
+  const normal = products.filter(p => !p.isSlow && p.baseline > 0);
+
+  // Step 1: Initial allocation
+  normal.forEach(p => {
+    const totalPred = p.predictions.reduce((s, pr) => s + pr.pred, 0);
+    let target = Math.max(p.abMin, totalPred);
+    if (p.abMin > 0) {
+      p.total = Math.ceil(target / p.abMin) * p.abMin;
+    } else {
+      p.total = target;
+    }
+    p.amount = p.price * p.total;
+  });
+
+  let totalAmount = normal.reduce((s, p) => s + p.amount, 0);
+
+  // Step 2: Scale down if over budget
+  if (totalAmount > budget) {
+    const ratio = budget / totalAmount;
+    normal.forEach(p => {
+      let scaled = Math.max(p.abMin, Math.round(p.total * ratio));
+      if (p.abMin > 0) {
+        p.total = Math.max(1, Math.ceil(scaled / p.abMin)) * p.abMin;
+      } else {
+        p.total = Math.max(0, scaled);
+      }
+      p.amount = p.price * p.total;
+    });
+    totalAmount = normal.reduce((s, p) => s + p.amount, 0);
+  }
+
+  // Step 3: Fine-tune - remove excess
+  let loops = 0;
+  while (totalAmount > budget + 500 && loops < 100) {
+    loops++;
+    const sorted = [...normal].sort((a, b) => {
+      return a.predictions.reduce((s, p) => s + p.pred, 0) * a.price
+           - b.predictions.reduce((s, p) => s + p.pred, 0) * b.price;
+    });
+    for (const p of sorted) {
+      if (totalAmount <= budget) break;
+      if (p.abMin > 0 && p.total > p.abMin) {
+        p.total -= p.abMin;
+        p.amount = p.price * p.total;
+        totalAmount -= p.price * p.abMin;
+      }
+    }
+  }
+
+  // Step 4: Fine-tune - add to reach budget
+  loops = 0;
+  while (totalAmount < budget && loops < 100) {
+    loops++;
+    const sorted = [...normal].sort((a, b) => {
+      return b.predictions.reduce((s, p) => s + p.pred, 0) * b.price
+           - a.predictions.reduce((s, p) => s + p.pred, 0) * b.price;
+    });
+    for (const p of sorted) {
+      if (totalAmount >= budget) break;
+      const addAmt = p.abMin > 0 ? p.price * p.abMin : p.price;
+      if (addAmt <= budget - totalAmount) {
+        const addQty = p.abMin > 0 ? p.abMin : 1;
+        p.total += addQty;
+        p.amount = p.price * p.total;
+        totalAmount += addAmt;
+      }
+    }
+  }
+
+  // Split total by ratios & calc post-purchase months
+  normal.forEach(p => {
+    if (p.total > 0) {
+      let remaining = p.total;
+      for (let i = 0; i < activeMonths.length; i++) {
+        if (i === activeMonths.length - 1) {
+          p.q[i] = remaining;
+        } else {
+          p.q[i] = Math.round(p.total * activeMonths[i].ratio);
+          remaining -= p.q[i];
+        }
+      }
+    }
+    // Post-purchase months: (current stock + purchase total) / baseline
+    const totalStock = p.stock + p.total;
+    p.postPurchaseMonths = p.baseline > 0 ? totalStock / p.baseline : 999;
+  });
+
+  G.products = products;
+  G.filtered = products;
+  updateUI(budget);
+  toast('预估完成! 总金额 ¥' + totalAmount.toLocaleString(), 'success');
+}
+
+// ============================================================
+// 3. UI Rendering
+// ============================================================
+function updateUI(budget) {
+  const products = G.products;
+  const normal = products.filter(p => !p.isSlow && p.baseline > 0);
+  const slow = products.filter(p => p.isSlow);
+  const spikeNormal = normal.filter(p => p.isSpike);
+  const totalAmount = normal.reduce((s, p) => s + p.amount, 0);
+
+  document.getElementById('statProducts').textContent = products.length;
+  document.getElementById('statNormal').textContent = normal.length;
+  document.getElementById('statSlow').textContent = slow.length;
+  document.getElementById('statAmount').textContent = '¥' + Math.round(totalAmount).toLocaleString();
+
+  document.getElementById('sumTotal').textContent = products.length;
+  document.getElementById('sumNormal').textContent = normal.length;
+  document.getElementById('sumSlow').textContent = slow.length;
+  document.getElementById('sumSpike').textContent = spikeNormal.length + products.filter(p => p.isSpike && p.isSlow).length;
+
+  const budgetCard = document.getElementById('budgetCard');
+  budgetCard.style.display = 'block';
+  document.getElementById('budgetUsed').textContent = '¥' + Math.round(totalAmount).toLocaleString();
+  document.getElementById('budgetTotal').textContent = '/ ¥' + budget.toLocaleString();
+  const pct = Math.min(100, totalAmount / budget * 100);
+  const fill = document.getElementById('budgetFill');
+  fill.style.width = pct + '%';
+  fill.className = 'fill ' + (pct > 105 ? 'fill-red' : pct > 95 ? 'fill-amber' : 'fill-green');
+  document.getElementById('budgetPct').textContent = pct.toFixed(1) + '%';
+
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('resultsArea').style.display = 'block';
+  document.getElementById('btnExport').disabled = false;
+
+  renderTable();
+}
+
+function setFilter(filter, el) {
+  G.filter = filter;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderTable();
+}
+
+function renderTable() {
+  const search = (document.getElementById('searchInput').value || '').toLowerCase();
+  let list = G.products;
+  const activeMonths = G.activeMonths || [];
+  const monthNames = activeMonths.map(am => getMonthName(am.month));
+
+  // Update dynamic table headers
+  for (let i = 0; i < 3; i++) {
+    const thPred = document.getElementById('thPred' + (i + 1));
+    const thQ = document.getElementById('thQ' + (i + 1));
+    if (i < activeMonths.length) {
+      thPred.innerHTML = '预' + monthNames[i] + ' <span class="sort">⇅</span>';
+      const qLabel = i === 0 ? 'Q' : i === 1 ? 'R' : 'S';
+      thQ.innerHTML = monthNames[i] + '(' + qLabel + ') <span class="sort">⇅</span>';
+      thPred.style.display = '';
+      thQ.style.display = '';
+    } else {
+      thPred.style.display = 'none';
+      thQ.style.display = 'none';
+    }
+  }
+
+  // Filter
+  if (G.filter === 'normal') list = list.filter(p => !p.isSlow && p.baseline > 0);
+  else if (G.filter === 'slow') list = list.filter(p => p.isSlow);
+  else if (G.filter === 'spike') list = list.filter(p => p.isSpike);
+
+  // Search
+  if (search) list = list.filter(p => p.model.toLowerCase().includes(search));
+
+  // Sort
+  if (G.sortCol >= 0) {
+    const col = G.sortCol;
+    const dir = G.sortAsc ? 1 : -1;
+    list = [...list].sort((a, b) => {
+      let va = getColVal(a, col), vb = getColVal(b, col);
+      if (typeof va === 'string') return va.localeCompare(vb) * dir;
+      return (va - vb) * dir;
+    });
+  }
+
+  G.filtered = list;
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+
+  list.forEach(p => {
+    const tr = document.createElement('tr');
+    if (p.isSlow) tr.className = 'slow';
+    else if (p.isSpike) tr.className = 'spike';
+
+    const statusTag = p.isSlow ? '<span class="tag tag-slow">滞销</span>'
+      : p.isSpike ? '<span class="tag tag-spike">大单</span>'
+      : '<span class="tag tag-normal">正常</span>';
+
+    // Build prediction cells
+    let predCells = '';
+    for (let i = 0; i < 3; i++) {
+      if (i < activeMonths.length) {
+        predCells += `<td>${p.predictions[i].pred}</td>`;
+      } else {
+        predCells += `<td style="display:none;"></td>`;
+      }
+    }
+
+    // Build qty cells
+    let qtyCells = '';
+    for (let i = 0; i < 3; i++) {
+      if (i < activeMonths.length) {
+        qtyCells += `<td class="editable" data-field="q${i}" data-model="${p.model}">${p.q[i]}</td>`;
+      } else {
+        qtyCells += `<td style="display:none;"></td>`;
+      }
+    }
+
+    // Post-purchase months coloring
+    const ppm = p.postPurchaseMonths || 0;
+    let ppmColor = 'var(--text)';
+    if (ppm > 0 && ppm < 2) ppmColor = 'var(--red)';
+    else if (ppm >= 2 && ppm < 4) ppmColor = 'var(--amber)';
+    else if (ppm >= 4) ppmColor = 'var(--green)';
+
+    tr.innerHTML = `
+      <td style="font-weight:600;">${p.model}</td>
+      <td>¥${p.price.toFixed(2)}</td>
+      <td>${p.stock}</td>
+      <td>${p.dailyPrev1.toFixed(2)}</td>
+      <td>${p.dailyPrev3.toFixed(2)}</td>
+      <td>${p.avgMonthly.toFixed(1)}</td>
+      <td>${p.baseline.toFixed(1)}</td>
+      <td>${p.turnover.toFixed(1)}</td>
+      <td>${statusTag}</td>
+      <td>${p.abMin}</td>
+      <td style="color:var(--amber);">${p.combinedFactor ? p.combinedFactor.toFixed(3) : '-'}</td>
+      ${predCells}
+      ${qtyCells}
+      <td class="editable" data-field="total" data-model="${p.model}" style="font-weight:700;">${p.total}</td>
+      <td style="color:${ppmColor};font-weight:600;">${ppm >= 999 ? '∞' : ppm.toFixed(1)}</td>
+      <td>¥${p.amount.toFixed(0)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Add editable click handlers
+  tbody.querySelectorAll('td.editable').forEach(td => {
+    td.addEventListener('dblclick', () => startEdit(td));
+  });
+}
+
+function getColVal(p, col) {
+  const activeMonths = G.activeMonths || [];
+  switch(col) {
+    case 0: return p.model;
+    case 1: return p.price;
+    case 2: return p.stock;
+    case 3: return p.dailyPrev1 || 0;
+    case 4: return p.dailyPrev3 || 0;
+    case 5: return p.avgMonthly;
+    case 6: return p.baseline;
+    case 7: return p.turnover;
+    case 9: return p.abMin;
+    case 10: return p.combinedFactor || 0;
+    case 11: return p.predictions && p.predictions[0] ? p.predictions[0].pred : 0;
+    case 12: return p.predictions && p.predictions[1] ? p.predictions[1].pred : 0;
+    case 13: return p.predictions && p.predictions[2] ? p.predictions[2].pred : 0;
+    case 14: return p.q && p.q[0] !== undefined ? p.q[0] : 0;
+    case 15: return p.q && p.q[1] !== undefined ? p.q[1] : 0;
+    case 16: return p.q && p.q[2] !== undefined ? p.q[2] : 0;
+    case 17: return p.total;
+    case 18: return p.postPurchaseMonths || 0;
+    case 19: return p.amount;
+    default: return 0;
+  }
+}
+
+function sortTable(col) {
+  if (G.sortCol === col) G.sortAsc = !G.sortAsc;
+  else { G.sortCol = col; G.sortAsc = true; }
+  renderTable();
+}
+
+// ============================================================
+// 4. Inline Editing
+// ============================================================
+function startEdit(td) {
+  if (td.classList.contains('editing')) return;
+  const field = td.dataset.field;
+  const model = td.dataset.model;
+  const p = G.products.find(x => x.model === model);
+  if (!p || p.isSlow) return;
+
+  const activeMonths = G.activeMonths || [];
+  let oldVal;
+  if (field === 'total') {
+    oldVal = p.total;
+  } else if (field.startsWith('q')) {
+    const idx = parseInt(field.substring(1));
+    oldVal = p.q[idx];
+  } else {
+    return;
+  }
+
+  td.classList.add('editing');
+  td.innerHTML = `<input type="number" value="${oldVal}" min="0" data-field="${field}" data-model="${model}">`;
+  const inp = td.querySelector('input');
+  inp.focus();
+  inp.select();
+
+  const finish = () => {
+    let newVal = parseInt(inp.value) || 0;
+    td.classList.remove('editing');
+
+    if (field === 'total') {
+      const abMin = p.abMin;
+      if (abMin > 0) {
+        newVal = Math.max(abMin, Math.ceil(newVal / abMin) * abMin);
+      }
+      p.total = newVal;
+      let remaining = p.total;
+      for (let i = 0; i < activeMonths.length; i++) {
+        if (i === activeMonths.length - 1) {
+          p.q[i] = remaining;
+        } else {
+          p.q[i] = Math.round(p.total * activeMonths[i].ratio);
+          remaining -= p.q[i];
+        }
+      }
+    } else if (field.startsWith('q')) {
+      const idx = parseInt(field.substring(1));
+      p.q[idx] = newVal;
+      p.total = p.q.reduce((s, v) => s + v, 0);
+      if (p.abMin > 0 && p.total % p.abMin !== 0) {
+        p.total = Math.ceil(p.total / p.abMin) * p.abMin;
+        let remaining = p.total;
+        for (let i = 0; i < activeMonths.length; i++) {
+          if (i === activeMonths.length - 1) {
+            p.q[i] = remaining;
+          } else {
+            p.q[i] = Math.round(p.total * activeMonths[i].ratio);
+            remaining -= p.q[i];
+          }
+        }
+      }
+    }
+    p.amount = p.price * p.total;
+    p.postPurchaseMonths = p.baseline > 0 ? (p.stock + p.total) / p.baseline : 999;
+
+    const normal = G.products.filter(x => !x.isSlow && x.baseline > 0);
+    const totalAmount = normal.reduce((s, x) => s + x.amount, 0);
+    const budget = parseFloat(document.getElementById('paramBudget').value) || 300000;
+    document.getElementById('statAmount').textContent = '¥' + Math.round(totalAmount).toLocaleString();
+    document.getElementById('budgetUsed').textContent = '¥' + Math.round(totalAmount).toLocaleString();
+    const pct = Math.min(100, totalAmount / budget * 100);
+    document.getElementById('budgetFill').style.width = pct + '%';
+    document.getElementById('budgetPct').textContent = pct.toFixed(1) + '%';
+
+    renderTable();
+  };
+
+  inp.addEventListener('blur', finish);
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { inp.blur(); }
+    if (e.key === 'Escape') { inp.value = oldVal; inp.blur(); }
+  });
+}
+
+// ============================================================
+// 5. Export — Add 4 new columns at the rightmost of PSI sheet
+// ============================================================
+function exportExcel() {
+  if (!G.psiWb) { toast('请先上传PSI盘货表', 'error'); return; }
+
+  const sn = G.psiSheetName || document.getElementById('paramSheet').value;
+  const ws = G.psiWb.Sheets[sn];
+  if (!ws) { toast('找不到Sheet: ' + sn, 'error'); return; }
+
+  const activeMonths = G.activeMonths || [];
+  if (activeMonths.length === 0) { toast('没有预估数据', 'error'); return; }
+
+  // Find the current rightmost column in the sheet
+  const range = XLSX.utils.decode_range(ws['!ref']);
+  const newColStart = range.e.c + 1; // first new column index
+
+  // Build model → product lookup
+  const productMap = {};
+  G.products.forEach(p => { productMap[p.model] = p; });
+
+  // 4 new columns: 预估月份1, 预估月份2, 预估月份3, 合计
+  const monthLabels = activeMonths.map(am => '预估' + getMonthName(am.month));
+  const colHeaders = [...monthLabels, '合计'];
+
+  // Write headers in the header row
+  for (let c = 0; c < 4; c++) {
+    const colIdx = newColStart + c;
+    const colLetter = XLSX.utils.encode_col(colIdx);
+    // For active months < 3, show blank header for unused columns
+    const headerRow = G.headerRowIdx >= 0 ? G.headerRowIdx + 1 : 1;
+    if (c < activeMonths.length) {
+      ws[colLetter + headerRow] = { t: 's', v: colHeaders[c] };
+    } else if (c === activeMonths.length) {
+      // This is the "合计" column, always write
+      ws[colLetter + headerRow] = { t: 's', v: colHeaders[3] };
+    } else {
+      ws[colLetter + headerRow] = { t: 's', v: '' };
+    }
+  }
+
+  // If only 1 active month: columns = [预估8月, 合计, '', '']
+  // If only 2 active months: columns = [预估8月, 预估9月, 合计, '']
+  // If 3 active months: columns = [预估8月, 预估9月, 预估10月, 合计]
+  // Recalculate header positions based on actual active months count
+  let headerOffset = 0;
+  for (let c = 0; c < 4; c++) {
+    const colIdx = newColStart + c;
+    const colLetter = XLSX.utils.encode_col(colIdx);
+    const headerRow = G.headerRowIdx >= 0 ? G.headerRowIdx + 1 : 1;
+
+    if (activeMonths.length <= 2 && c === activeMonths.length) {
+      // 合计 column comes right after last active month
+      ws[colLetter + headerRow] = { t: 's', v: '合计' };
+    } else if (c < activeMonths.length) {
+      ws[colLetter + headerRow] = { t: 's', v: colHeaders[c] };
+    } else if (c === 3 && activeMonths.length === 3) {
+      ws[colLetter + headerRow] = { t: 's', v: '合计' };
+    } else {
+      ws[colLetter + headerRow] = { t: 's', v: '' };
+    }
+  }
+
+  // Write data rows
+  for (let R = G.dataStartRow; R < G.psiData.length; R++) {
+    const row = G.psiData[R];
+    const model = String(row[0] || '').trim();
+    const p = productMap[model];
+
+    const excelRow = R + 1; // XLSX rows are 1-based
+
+    for (let c = 0; c < 4; c++) {
+      const colIdx = newColStart + c;
+      const colLetter = XLSX.utils.encode_col(colIdx);
+
+      if (c < activeMonths.length) {
+        // Month purchase qty
+        const val = p ? (p.q[c] || 0) : 0;
+        ws[colLetter + excelRow] = { t: 'n', v: val };
+      } else if (c === activeMonths.length) {
+        // 合计
+        const val = p ? p.total : 0;
+        ws[colLetter + excelRow] = { t: 'n', v: val };
+      }
+      // remaining columns (if activeMonths < 3) left empty / already set above
+    }
+  }
+
+  // Extend the sheet range to include new columns
+  const newRange = {
+    s: range.s,
+    e: { r: range.e.r, c: newColStart + 3 } // 4 new columns
+  };
+  ws['!ref'] = XLSX.utils.encode_range(newRange);
+
+  const wbout = XLSX.write(G.psiWb, { bookType: 'xlsx', type: 'array' });
+  const blob = new Blob([wbout], { type: 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'PSI盘货分析_优化采购方案.xlsx';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('导出成功! 在原表右侧新增4列', 'success');
+}
+
+// ============================================================
+// Helpers
+// ============================================================
+function toast(msg, type) {
+  const el = document.createElement('div');
+  el.className = 'toast toast-' + type;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+</script>
+</body>
+</html>
